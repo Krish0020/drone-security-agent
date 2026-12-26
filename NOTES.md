@@ -137,7 +137,7 @@ A record of prompts, decisions, failures and changes, for the report.
 | Route | Thief seen | One loop |
 |---|---|---|
 | Fixed | 232 of 360 runs (64%) | 53 s |
-| My blind-spot route | 200 of 360 runs (56%) | 75 s |
+| My blind-spot route v1 | 200 of 360 runs (56%) | 75 s |
 
 **My route did worse.** Per scenario:
 
@@ -171,4 +171,40 @@ does not name the paths.
 This matters because a route designed against known paths can score well on those paths and
 badly on new ones. The numbers above are still the real output, and the scenarios were frozen
 in Git before the route existed, but the round is not a clean blind test.
+
+### Round 2 result
+
+I rebuilt the route from what round 1 taught me: keep the loop short, and sit on the
+approaches to the goods instead of trying to cover the whole site.
+
+| Route | Thief seen | One loop | Site never seen |
+|---|---|---|---|
+| Fixed | 232 of 360 (64%) | 53 s | 46% |
+| Mine v1 | 200 of 360 (56%) | 75 s | 50% |
+| **Mine v2** | **347 of 360 (96%)** | **48 s** | **63%** |
+
+| Thief path | Fixed | v1 | v2 |
+|---|---|---|---|
+| Over the back fence into the yard | 32 | 20 | 54 |
+| Along the dark east side | 16 | 36 | 60 |
+| Down the west wall of the warehouse | 45 | 36 | 60 |
+| Past the guard zone | 39 | 36 | 60 |
+| From the front, behind the trailer | 40 | 12 | 53 |
+| Hiding between containers | 60 | 60 | 60 |
+
+**The main finding.** v2 sees *less* of the site than either other route (63% never seen against
+the fixed route's 46%), and still catches far more thieves. Covering ground is the wrong goal.
+Every thief has to reach the goods, so the route that watches the goods and the few corridors
+leading to them beats the route that spreads itself thin. A shorter loop also means the drone
+returns before a thief can cross.
+
+### Two reasons not to trust 96%
+
+1. **The route was tuned on the same six paths it is scored on.** I designed v2 after seeing
+   which paths v1 missed, so a high score here is partly expected. The honest test is new paths
+   that neither route was built against.
+2. **My "seen" rule rewards sitting on the goods.** Every thief path ends at the goods, and a
+   sighting counts even in the last second. v2 has points on both goods, so it catches thieves
+   as they arrive, which in real life may be too late for a guard to stop the theft. A fairer
+   rule would require the sighting to happen some seconds before the thief reaches the goods.
 
