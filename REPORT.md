@@ -185,8 +185,9 @@ I am stating these because they are the parts a real deployment would have to re
 
 The sample frames and the expected alerts were written by me, together. So these tests
 prove the **plumbing** is correct — they do **not** measure how accurate the model is.
-Measuring that needs a labelled set of frames the system has never seen, which is the
-experiment I ran out of time to finish.
+Measuring that needs frames labelled by someone other than me. Experiment B, in section 8,
+measures the next best thing: what the agent's *memory* is worth, with the vision step held
+constant.
 
 ---
 
@@ -299,7 +300,99 @@ Round 3's held-out paths are the proper fix, and they are the numbers I would st
 
 ---
 
-## 8. How this scales
+## 8. Experiment B: does context memory change the alerts?
+
+Experiment A asked where the drone should fly. Experiment B asks what it should remember.
+
+### Method
+
+Six scenarios, each run twice through the same pipeline: **no memory** (every frame judged
+on its own) and **memory** (the agent reads the index first, as it normally runs).
+
+**The vision step is identical in both runs.** This measures what memory does to the
+alerts, not how accurate the model is. Changing two things at once would tell me nothing
+about either.
+
+Ground truth is a file. Each scenario states in words whether an intruder is present and
+which frames a supervisor should be told about, with the reason written down.
+
+### Round 1: no difference whatsoever
+
+| | no memory | memory |
+|---|---|---|
+| Correct | 5 | 5 |
+| Missed | 3 | 3 |
+| False alerts | 0 | 0 |
+
+Identical. But when I looked at which rules had fired, they were only the place-and-time
+rules — the ones that never needed memory in the first place. **None of my four scenarios
+made a person come back, or wait.** I had built an experiment that could not detect the
+thing it existed to measure. Same mistake as Experiment A round 2, in a different costume.
+
+### Round 2: with scenarios that actually test it
+
+| | no memory | memory |
+|---|---|---|
+| Correct | 5 | **6** |
+| Missed | 5 | **4** |
+| False alerts | 0 | 0 |
+
+| Scenario | no memory | memory |
+|---|---|---|
+| Thief in the shadows | 5 correct | 5 correct |
+| Thief walking beside a guard | 3 missed | 3 missed |
+| Animal at night | quiet | quiet |
+| Normal daytime delivery | quiet | quiet |
+| Someone keeps coming back to the goods | missed | **caught** |
+| Waiting at the gate at night | missed | still missed |
+
+**What memory buys:** a man who visits the goods three times in four minutes. No single
+frame of that is suspicious. Only the pattern is, and without memory the pattern does not
+exist.
+
+**What memory costs:** nothing I could measure. Zero false alerts either way, including on
+the two scenarios written to provoke them — a dog at the fence at night, and a delivery
+truck making a second run. That was the risk I was watching for and it did not appear.
+
+### The finding I did not go looking for
+
+The loitering scenario stayed missed **even with memory on**, and I could not explain it
+away. So I dug.
+
+`seconds_in_view` treats any gap longer than 30 seconds as the end of a visit. If frames
+arrive more than 30 seconds apart, the clock restarts every frame and never reaches the
+60 second loitering threshold. I measured exactly where it breaks:
+
+| Frames every | Loitering alert |
+|---|---|
+| 10 s, 20 s, 29 s, 30 s | fires |
+| 31 s, 40 s, 50 s | **never fires** |
+
+**Now put that next to Experiment A.** Those patrol loops take 48 to 75 seconds. A drone
+passing the gate once per loop is well past the cliff. **As the code stands, a patrolling
+drone can never raise a loitering alert.** That rule only works for a camera that stares
+at one spot.
+
+Two experiments about completely different questions turned out to describe one problem:
+**a rule written for a fixed camera does not survive on a moving one.**
+
+I left the bug in place and wrote tests that pin the behaviour down, rather than quietly
+changing a constant the night before submission. The real fix is to measure how long a
+person has been present from their first sighting in the window, not from an unbroken run
+of frames — and the right threshold depends on the patrol loop. That is a design decision,
+not a one-line change.
+
+### Weaknesses
+
+- I wrote the scenarios and the labels. They come from the stories rather than from running
+  the code, and every label has its reason recorded, but it is still my judgement on both
+  sides. Footage labelled by someone else would be worth far more.
+- Six scenarios is small, which is why these are raw counts and not percentages.
+- This says nothing about model accuracy, by design.
+
+---
+
+## 9. How this scales
 
 The prototype runs 24 frames. Here is what happens at 24,000, and what breaks first.
 
@@ -330,7 +423,7 @@ model, not a rule.
 
 ---
 
-## 9. Where I used AI, specifically
+## 10. Where I used AI, specifically
 
 I used Claude (via Claude Code) heavily, and I want to be exact about the split, because
 "AI wrote it" and "AI designed it" are very different claims.
@@ -356,7 +449,7 @@ confirmed, so rather than hardcode a guess I made the model a setting and added 
 
 ---
 
-## 10. Honest limits
+## 11. Honest limits
 
 Everything here is true of the submitted version.
 
@@ -364,8 +457,13 @@ Everything here is true of the submitted version.
   recognise him". Those are different questions and I only measured the first.
 - **The vision step reads text, not images.** Adding images is the same method with an
   image part in the request, but I have not done it.
-- **The accuracy of the model is not measured.** My tests prove the plumbing. Experiment B
-  — frame-by-frame against a labelled ground truth — is designed but not run.
+- **The accuracy of the model is not measured.** My tests prove the plumbing, and
+  Experiment B holds the vision step constant on purpose. Nothing here tells you how often
+  Gemini is right about a frame.
+- **I wrote both the scenarios and their labels** in Experiment B. Independent labelling
+  would be worth more than anything I can produce alone.
+- **The loitering rule cannot fire on a real patrol** (section 8). I found it, measured it,
+  wrote tests for it, and left it in rather than changing a threshold without evidence.
 - **A thief walking normally beside a guard inside the guard zone raises nothing.** That is
   a real hole.
 - **A gate guard standing still triggers loitering.** A real deployment needs a staff
@@ -374,19 +472,21 @@ Everything here is true of the submitted version.
 
 ---
 
-## 11. What I would do next
+## 12. What I would do next
 
-1. **Run Experiment B** — each frame alone vs each frame with context memory, scored
-   against a labelled ground truth. It is the one number this report is missing.
-2. **Test the combined route** — a tight loop over the goods plus a wide fence sweep.
+1. **Fix loitering properly** — measure presence from the first sighting in the window,
+   and set the threshold from the patrol loop time rather than from a guess.
+2. **Get frames labelled by someone else**, so model accuracy can finally be measured
+   instead of assumed.
+3. **Test the combined route** — a tight loop over the goods plus a wide fence sweep.
    Experiment A says this should beat both routes I tested.
-3. **Send real images** to the vision step instead of text.
-4. **A staff whitelist**, so a guard doing his job stops generating medium alerts.
-5. **Simulated thermal view** for night frames.
+4. **Send real images** to the vision step instead of text.
+5. **A staff whitelist**, so a guard doing his job stops generating medium alerts.
+6. **Simulated thermal view** for night frames.
 
 ---
 
-## 12. What I learned
+## 13. What I learned
 
 Two tools I had not used before: **pydantic** for validating what a model gives back, and
 **Streamlit** for building a usable dashboard without touching front-end code. Both are
@@ -394,7 +494,12 @@ now things I would reach for again.
 
 But the real lesson was not a tool.
 
-I got a 96% and I was ready to put it in this report. Then I looked at *why* it was 96%
+It happened twice. In Experiment A I got a 96% and was ready to put it in this report.
+In Experiment B I got a result showing memory did nothing, and nearly wrote that down too
+— until I checked which rules had fired and realised my scenarios could not have detected
+memory working at all. Both times the number was fine and the test was broken.
+
+Take the first one. I looked at *why* it was 96%
 and found that I had tuned the route to the test, and written a scoring rule that rewarded
 the wrong behaviour. Fixing both honestly dropped my number to 22% — below the baseline I
 was trying to beat.

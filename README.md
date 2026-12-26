@@ -23,7 +23,7 @@ python -m pytest
 | `app.py` | Dashboard; reads saved results only |
 | `drone_agent/gemini_vision.py` | The vision step done by Gemini |
 | `drone_agent/answers.py` | Questions answered only from the index |
-| `experiments/` | Experiment A: patrol route comparison |
+| `experiments/` | Experiment A (patrol routes) and Experiment B (context memory) |
 | `drone_agent/config.py` | Zones, hours and limits |
 | `drone_agent/models.py` | Data shapes and validation |
 | `drone_agent/inputs.py` | Loads telemetry and frames, matches them by time |

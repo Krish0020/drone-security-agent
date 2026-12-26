@@ -332,3 +332,100 @@ point at in an interview: a confident, fluent, completely invented answer is dro
 - 20 tests cover this with a fake client, so they prove the grounding and the plumbing,
   not the model's judgement.
 
+## Experiment B: does context memory change the alerts?
+
+    python -m experiments.experiment_b
+
+Six scenarios. Each is run twice through the same pipeline: **no memory** (every frame
+judged on its own) and **memory** (the agent reads the index first, as it normally runs).
+
+**The vision step is identical in both runs** — the keyword matcher, which is deterministic
+and free. That is deliberate. This experiment measures what memory does to the alerts, not
+how accurate the model is. Changing two things at once would tell me nothing about either.
+
+Ground truth is in `scenarios_b.json`. Each scenario says in words whether an intruder is
+present and which frames a supervisor should be told about, with the reason written down.
+
+### Round 1: memory made no difference at all
+
+| | no memory | memory |
+|---|---|---|
+| Correct | 5 | 5 |
+| Missed | 3 | 3 |
+| False alerts | 0 | 0 |
+
+Identical. My first reaction was that memory does nothing. My second was to look at which
+rules actually fired, and the answer was only `RESTRICTED_ZONE` and `RESTRICTED_HOURS` —
+both pure place-and-time rules that do not need memory at all.
+
+**So the experiment was not testing its own question.** None of my four scenarios made a
+person come back, or wait. I had written an experiment that could not have detected the
+thing it was built to measure.
+
+### Round 2: two scenarios that actually exercise memory
+
+I added "Someone keeps coming back to the goods" and "Waiting at the gate at night".
+
+| | no memory | memory |
+|---|---|---|
+| Correct | 5 | **6** |
+| Missed | 5 | **4** |
+| False alerts | 0 | 0 |
+
+| Scenario | no memory | memory |
+|---|---|---|
+| Thief in the shadows | 5 correct | 5 correct |
+| Thief walking beside a guard | 3 missed | 3 missed |
+| Animal at night | quiet | quiet |
+| Normal daytime delivery | quiet | quiet |
+| Someone keeps coming back to the goods | **missed** | **caught** (REPEATED_MOVEMENT) |
+| Waiting at the gate at night | missed | **still missed** |
+
+**What memory buys.** Exactly one thing here, and it is the right thing: a man who visits
+the goods three times in four minutes. No single frame of that is suspicious. Only the
+pattern is, and without memory the pattern does not exist.
+
+**What memory costs.** Nothing measurable. Zero false alerts either way, including on the
+two scenarios written to provoke them — the night-time dog and the repeat delivery truck.
+That was the risk I was watching for, and it did not appear.
+
+### The finding I did not expect
+
+The loitering scenario stayed missed **even with memory on**. That is not the scenario
+being wrong. It is a real flaw in my code, and I only found it because the experiment
+failed in a way I could not explain away.
+
+`seconds_in_view` treats any gap longer than `NEW_VISIT_GAP_SECONDS` (30 s) as the end of
+a visit. So if frames arrive more than 30 seconds apart, the clock restarts on every frame
+and can never reach the 60 second loitering threshold. I measured where the line is:
+
+| Frames every | Loitering alert |
+|---|---|
+| 10 s, 20 s, 29 s, 30 s | fires |
+| 31 s, 40 s, 50 s | **never fires** |
+
+It is exactly the 30 second visit gap, nothing else.
+
+**Now connect that to Experiment A.** The patrol loops take 48 to 75 seconds. A drone
+passing the gate once per loop sees that spot roughly once a minute — which is past the
+cliff. **As the code stands, a patrolling drone can never raise a loitering alert.** The
+rule only works for a camera that stares at one place.
+
+Two experiments that were about different things turned out to describe the same problem:
+a rule tuned for a fixed camera does not survive on a moving one.
+
+I left the bug in and wrote tests that pin the behaviour down
+(`test_loitering_can_never_fire_when_frames_are_further_apart_than_the_visit_gap`), rather
+than quietly changing a constant the night before submission. The fix is to measure "how
+long has this person been here" from first sighting in the window instead of from an
+unbroken run of frames, and the right threshold depends on the patrol loop — which is a
+design decision, not a one-line change.
+
+### Weaknesses
+
+- **I wrote the scenarios and the labels.** They come from the stories, not from running
+  the code, and each label has its reason written down — but it is still my judgement on
+  both sides. Real footage labelled by someone else would be worth far more.
+- **Six scenarios is a small number.** The counts are raw, not percentages, for that reason.
+- **This says nothing about model accuracy**, by design. The vision step was held constant.
+

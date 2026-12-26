@@ -20,7 +20,14 @@ def vehicle_visits(analysis: FrameAnalysis, moment: datetime,
     }
 
 
-def process(frames: list[TextFrame], telemetry: list[Telemetry], vision, index: Index) -> None:
+def process(frames: list[TextFrame], telemetry: list[Telemetry], vision, index: Index,
+            remember: bool = True) -> None:
+    """remember=False makes the agent judge every frame on its own.
+
+    That is the setting Experiment B compares against. With it off the agent cannot
+    see that a person keeps coming back, or that this truck is here for the third
+    time, so loitering and repeated movement can never fire.
+    """
     for frame in frames:
         position = match_telemetry(frame, telemetry)
         analysis = None
@@ -34,11 +41,11 @@ def process(frames: list[TextFrame], telemetry: list[Telemetry], vision, index: 
             errors.append("no telemetry close to this time, zone unknown")
 
         # Read the past before saving this frame, so it does not count itself.
-        earlier = index.person_times(position.zone, frame.time) if position else []
+        earlier = index.person_times(position.zone, frame.time) if position and remember else []
         log = None
         if analysis and position:
-            log = write_log(frame.time, position.zone, analysis,
-                            vehicle_visits(analysis, frame.time, index))
+            visits = vehicle_visits(analysis, frame.time, index) if remember else {}
+            log = write_log(frame.time, position.zone, analysis, visits)
         index.add_frame(frame, position, analysis, log, "; ".join(errors) or None)
 
         if analysis and position:

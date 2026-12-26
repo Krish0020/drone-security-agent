@@ -1,0 +1,120 @@
+{
+  "per_scenario": {
+    "Thief in the shadows": {
+      "no memory": {
+        "correct": 5,
+        "missed": 0,
+        "false": 0,
+        "quiet_and_right": 1,
+        "rules": [
+          "RESTRICTED_HOURS",
+          "RESTRICTED_ZONE"
+        ]
+      },
+      "memory": {
+        "correct": 5,
+        "missed": 0,
+        "false": 0,
+        "quiet_and_right": 1,
+        "rules": [
+          "RESTRICTED_HOURS",
+          "RESTRICTED_ZONE"
+        ]
+      }
+    },
+    "Thief walking beside a guard": {
+      "no memory": {
+        "correct": 0,
+        "missed": 3,
+        "false": 0,
+        "quiet_and_right": 1,
+        "rules": []
+      },
+      "memory": {
+        "correct": 0,
+        "missed": 3,
+        "false": 0,
+        "quiet_and_right": 1,
+        "rules": []
+      }
+    },
+    "Animal at night": {
+      "no memory": {
+        "correct": 0,
+        "missed": 0,
+        "false": 0,
+        "quiet_and_right": 4,
+        "rules": []
+      },
+      "memory": {
+        "correct": 0,
+        "missed": 0,
+        "false": 0,
+        "quiet_and_right": 4,
+        "rules": []
+      }
+    },
+    "Normal daytime delivery": {
+      "no memory": {
+        "correct": 0,
+        "missed": 0,
+        "false": 0,
+        "quiet_and_right": 6,
+        "rules": []
+      },
+      "memory": {
+        "correct": 0,
+        "missed": 0,
+        "false": 0,
+        "quiet_and_right": 6,
+        "rules": []
+      }
+    },
+    "Someone keeps coming back to the goods": {
+      "no memory": {
+        "correct": 0,
+        "missed": 1,
+        "false": 0,
+        "quiet_and_right": 4,
+        "rules": []
+      },
+      "memory": {
+        "correct": 1,
+        "missed": 0,
+        "false": 0,
+        "quiet_and_right": 4,
+        "rules": [
+          "REPEATED_MOVEMENT"
+        ]
+      }
+    },
+    "Waiting at the gate at night": {
+      "no memory": {
+        "correct": 0,
+        "missed": 1,
+        "false": 0,
+        "quiet_and_right": 2,
+        "rules": []
+      },
+      "memory": {
+        "correct": 0,
+        "missed": 1,
+        "false": 0,
+        "quiet_and_right": 2,
+        "rules": []
+      }
+    }
+  },
+  "totals": {
+    "no memory": {
+      "correct": 5,
+      "missed": 5,
+      "false": 0
+    },
+    "memory": {
+      "correct": 6,
+      "missed": 4,
+      "false": 0
+    }
+  }
+}
