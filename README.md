@@ -21,6 +21,7 @@ python -m pytest
 | File | Job |
 |---|---|
 | `app.py` | Dashboard; reads saved results only |
+| `experiments/` | Experiment A: patrol route comparison |
 | `drone_agent/config.py` | Zones, hours and limits |
 | `drone_agent/models.py` | Data shapes and validation |
 | `drone_agent/inputs.py` | Loads telemetry and frames, matches them by time |

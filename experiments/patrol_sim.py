@@ -23,6 +23,13 @@ PERSON_SPEED = 1.2       # careful walking
 START_TIMES = range(0, 600, 10)  # the thief starts at 60 different moments of the patrol
 FRAMES_NEEDED = 2                # seen in 2 one-second frames before reaching the goods
 
+# Two ways of scoring a run:
+#   lead 0  - any sighting counts, even as the thief arrives at the goods.
+#   lead 15 - the sighting must be 15 s before he arrives, so a guard has time to react.
+LEADS = (0, 15)
+
+SCENARIO_FILES = {"designed": "scenarios.json", "held_out": "scenarios_holdout.json"}
+
 
 def load(name: str):
     return json.loads((HERE / name).read_text(encoding="utf-8"))
@@ -87,9 +94,13 @@ def can_see(drone, person, site: dict) -> bool:
     return True
 
 
-def seen(loop: list, thief: list, start: int, site: dict) -> bool:
+def seen(loop: list, thief: list, start: int, site: dict, lead: int = 0) -> bool:
+    """lead: how many seconds before reaching the goods a sighting must happen."""
     frames = 0
+    arrival = len(thief) - 1
     for second, person in enumerate(thief):
+        if arrival - second < lead:
+            return False
         if can_see(loop[(start + second) % len(loop)], person, site):
             frames += 1
             if frames == FRAMES_NEEDED:
@@ -97,26 +108,39 @@ def seen(loop: list, thief: list, start: int, site: dict) -> bool:
     return False
 
 
-def run_route(route: list, scenarios: list, site: dict) -> dict:
+def run_route(route: list, scenarios: list, site: dict, lead: int = 0) -> dict:
     loop = patrol(route)
     counts = {}
     for scenario in scenarios:
         thief = positions(scenario["path"], PERSON_SPEED)
-        counts[scenario["name"]] = sum(seen(loop, thief, start, site) for start in START_TIMES)
+        counts[scenario["name"]] = sum(seen(loop, thief, start, site, lead) for start in START_TIMES)
     return {"loop_seconds": len(loop), "runs_per_scenario": len(START_TIMES),
             "seen": counts, "total_seen": sum(counts.values()),
             "total_runs": len(START_TIMES) * len(scenarios)}
 
 
 def main() -> None:
-    site, scenarios = load("site.json"), load("scenarios.json")
-    results = {name: run_route(route, scenarios, site) for name, route in load("routes.json").items()}
+    site, routes = load("site.json"), load("routes.json")
+    results = {}
+    for which, filename in SCENARIO_FILES.items():
+        scenarios = load(filename)
+        for lead in LEADS:
+            for name, route in routes.items():
+                results.setdefault(name, {})[f"{which}_lead{lead}"] = run_route(
+                    route, scenarios, site, lead)
+
     path = HERE / "results" / "experiment_a.json"
     path.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
-    for name, r in results.items():
-        print(f"{name}: thief seen in {r['total_seen']} of {r['total_runs']} runs, "
-              f"one loop takes {r['loop_seconds']} s")
-    print(f"Details per scenario: {path.name}")
+
+    columns = [f"{w}_lead{l}" for w in SCENARIO_FILES for l in LEADS]
+    print(f"\n{'route':<16}{'loop':>6}" + "".join(f"{c:>20}" for c in columns))
+    for name, scores in results.items():
+        line = f"{name:<16}{scores[columns[0]]['loop_seconds']:>5}s"
+        for column in columns:
+            score = scores[column]
+            line += f"{score['total_seen']:>13}/{score['total_runs']:<6}"
+        print(line)
+    print(f"\nDetails per scenario: {path.name}")
 
 
 if __name__ == "__main__":

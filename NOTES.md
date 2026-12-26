@@ -208,3 +208,46 @@ returns before a thief can cross.
    as they arrive, which in real life may be too late for a guard to stop the theft. A fairer
    rule would require the sighting to happen some seconds before the thief reaches the goods.
 
+### Round 3: the honest test
+
+I fixed both problems from round 2 and ran everything again.
+
+- **Held-out paths.** `make_holdout.py` builds 12 new thief paths from the site map alone. It
+  starts at 12 points spread around the fence and walks the cheapest way to the nearest goods,
+  preferring dark ground. It never reads `routes.json`, so no route can be favoured. 720 runs.
+- **Reaction time.** A sighting now only counts if it happens at least 15 seconds before the
+  thief reaches the goods, so a guard has time to act.
+
+| Route | Loop | Designed paths | Designed, 15 s | Held-out paths | **Held-out, 15 s** |
+|---|---|---|---|---|---|
+| Fixed | 53 s | 64% | 42% | 53% | **27%** |
+| Mine v1 | 75 s | 56% | 46% | 37% | 19% |
+| Mine v2 | 48 s | **96%** | 64% | **70%** | 22% |
+
+**What survived.** On new paths, v2 still detects far more than the fixed route (70% against
+53%). The blind-spot idea itself was real: watching the corridors into the goods does beat
+spreading the patrol over the whole site.
+
+**What did not.** The 96% was inflated. Two thirds of it came from tuning v2 against the same
+six paths it was scored on, and from a scoring rule that rewarded hovering over the goods. Under
+the honest test v2 drops to 22%, **below the fixed route's 27%**.
+
+**Why v2 loses once reaction time matters.** v2 sits on the goods, so it catches thieves as they
+arrive. The fixed route wanders more widely, so the sightings it does get happen earlier, far
+from the goods. Those are the ones a guard can still act on.
+
+**Conclusion.** Neither route is simply better; they do different jobs.
+
+| Goal | Better route |
+|---|---|
+| Know that someone broke in | My v2 (70% against 53% on new paths) |
+| Catch them with time to send a guard | The fixed route (27% against 22%) |
+
+A real patrol probably needs both: a tight loop over the goods, plus a wide sweep of the fence,
+either alternating or flown by two drones. I ran out of time to test that, and it is the first
+thing I would try next.
+
+**All three routes are weak under the honest test** (19-27%). One drone on a 48-second loop
+cannot cover a 100 x 80 m site. That is a finding too, and it is an argument for more drones,
+fixed cameras on the fence, or both.
+

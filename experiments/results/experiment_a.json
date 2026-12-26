@@ -1,44 +1,212 @@
 {
   "fixed": {
-    "loop_seconds": 53,
-    "runs_per_scenario": 60,
-    "seen": {
-      "over the back fence into the yard": 32,
-      "along the dark east side": 16,
-      "down the west wall of the warehouse": 45,
-      "past the guard zone": 39,
-      "from the front, behind the trailer": 40,
-      "hiding between containers": 60
+    "designed_lead0": {
+      "loop_seconds": 53,
+      "runs_per_scenario": 60,
+      "seen": {
+        "over the back fence into the yard": 32,
+        "along the dark east side": 16,
+        "down the west wall of the warehouse": 45,
+        "past the guard zone": 39,
+        "from the front, behind the trailer": 40,
+        "hiding between containers": 60
+      },
+      "total_seen": 232,
+      "total_runs": 360
     },
-    "total_seen": 232,
-    "total_runs": 360
+    "designed_lead15": {
+      "loop_seconds": 53,
+      "runs_per_scenario": 60,
+      "seen": {
+        "over the back fence into the yard": 12,
+        "along the dark east side": 0,
+        "down the west wall of the warehouse": 29,
+        "past the guard zone": 25,
+        "from the front, behind the trailer": 26,
+        "hiding between containers": 60
+      },
+      "total_seen": 152,
+      "total_runs": 360
+    },
+    "held_out_lead0": {
+      "loop_seconds": 53,
+      "runs_per_scenario": 60,
+      "seen": {
+        "held-out: in at (0, 0)": 43,
+        "held-out: in at (30, 0)": 24,
+        "held-out: in at (60, 0)": 19,
+        "held-out: in at (90, 0)": 14,
+        "held-out: in at (99, 20)": 15,
+        "held-out: in at (99, 50)": 15,
+        "held-out: in at (100, 79)": 15,
+        "held-out: in at (70, 79)": 35,
+        "held-out: in at (40, 79)": 60,
+        "held-out: in at (10, 79)": 60,
+        "held-out: in at (0, 60)": 44,
+        "held-out: in at (0, 30)": 35
+      },
+      "total_seen": 379,
+      "total_runs": 720
+    },
+    "held_out_lead15": {
+      "loop_seconds": 53,
+      "runs_per_scenario": 60,
+      "seen": {
+        "held-out: in at (0, 0)": 31,
+        "held-out: in at (30, 0)": 10,
+        "held-out: in at (60, 0)": 0,
+        "held-out: in at (90, 0)": 0,
+        "held-out: in at (99, 20)": 0,
+        "held-out: in at (99, 50)": 0,
+        "held-out: in at (100, 79)": 0,
+        "held-out: in at (70, 79)": 14,
+        "held-out: in at (40, 79)": 43,
+        "held-out: in at (10, 79)": 43,
+        "held-out: in at (0, 60)": 24,
+        "held-out: in at (0, 30)": 28
+      },
+      "total_seen": 193,
+      "total_runs": 720
+    }
   },
   "blind_spot_v1": {
-    "loop_seconds": 75,
-    "runs_per_scenario": 60,
-    "seen": {
-      "over the back fence into the yard": 20,
-      "along the dark east side": 36,
-      "down the west wall of the warehouse": 36,
-      "past the guard zone": 36,
-      "from the front, behind the trailer": 12,
-      "hiding between containers": 60
+    "designed_lead0": {
+      "loop_seconds": 75,
+      "runs_per_scenario": 60,
+      "seen": {
+        "over the back fence into the yard": 20,
+        "along the dark east side": 36,
+        "down the west wall of the warehouse": 36,
+        "past the guard zone": 36,
+        "from the front, behind the trailer": 12,
+        "hiding between containers": 60
+      },
+      "total_seen": 200,
+      "total_runs": 360
     },
-    "total_seen": 200,
-    "total_runs": 360
+    "designed_lead15": {
+      "loop_seconds": 75,
+      "runs_per_scenario": 60,
+      "seen": {
+        "over the back fence into the yard": 12,
+        "along the dark east side": 24,
+        "down the west wall of the warehouse": 32,
+        "past the guard zone": 36,
+        "from the front, behind the trailer": 0,
+        "hiding between containers": 60
+      },
+      "total_seen": 164,
+      "total_runs": 360
+    },
+    "held_out_lead0": {
+      "loop_seconds": 75,
+      "runs_per_scenario": 60,
+      "seen": {
+        "held-out: in at (0, 0)": 12,
+        "held-out: in at (30, 0)": 12,
+        "held-out: in at (60, 0)": 20,
+        "held-out: in at (90, 0)": 28,
+        "held-out: in at (99, 20)": 24,
+        "held-out: in at (99, 50)": 28,
+        "held-out: in at (100, 79)": 28,
+        "held-out: in at (70, 79)": 16,
+        "held-out: in at (40, 79)": 16,
+        "held-out: in at (10, 79)": 16,
+        "held-out: in at (0, 60)": 40,
+        "held-out: in at (0, 30)": 24
+      },
+      "total_seen": 264,
+      "total_runs": 720
+    },
+    "held_out_lead15": {
+      "loop_seconds": 75,
+      "runs_per_scenario": 60,
+      "seen": {
+        "held-out: in at (0, 0)": 0,
+        "held-out: in at (30, 0)": 0,
+        "held-out: in at (60, 0)": 0,
+        "held-out: in at (90, 0)": 20,
+        "held-out: in at (99, 20)": 8,
+        "held-out: in at (99, 50)": 16,
+        "held-out: in at (100, 79)": 16,
+        "held-out: in at (70, 79)": 8,
+        "held-out: in at (40, 79)": 4,
+        "held-out: in at (10, 79)": 4,
+        "held-out: in at (0, 60)": 36,
+        "held-out: in at (0, 30)": 24
+      },
+      "total_seen": 136,
+      "total_runs": 720
+    }
   },
   "blind_spot_v2": {
-    "loop_seconds": 48,
-    "runs_per_scenario": 60,
-    "seen": {
-      "over the back fence into the yard": 54,
-      "along the dark east side": 60,
-      "down the west wall of the warehouse": 60,
-      "past the guard zone": 60,
-      "from the front, behind the trailer": 53,
-      "hiding between containers": 60
+    "designed_lead0": {
+      "loop_seconds": 48,
+      "runs_per_scenario": 60,
+      "seen": {
+        "over the back fence into the yard": 54,
+        "along the dark east side": 60,
+        "down the west wall of the warehouse": 60,
+        "past the guard zone": 60,
+        "from the front, behind the trailer": 53,
+        "hiding between containers": 60
+      },
+      "total_seen": 347,
+      "total_runs": 360
     },
-    "total_seen": 347,
-    "total_runs": 360
+    "designed_lead15": {
+      "loop_seconds": 48,
+      "runs_per_scenario": 60,
+      "seen": {
+        "over the back fence into the yard": 21,
+        "along the dark east side": 34,
+        "down the west wall of the warehouse": 45,
+        "past the guard zone": 40,
+        "from the front, behind the trailer": 30,
+        "hiding between containers": 60
+      },
+      "total_seen": 230,
+      "total_runs": 360
+    },
+    "held_out_lead0": {
+      "loop_seconds": 48,
+      "runs_per_scenario": 60,
+      "seen": {
+        "held-out: in at (0, 0)": 40,
+        "held-out: in at (30, 0)": 34,
+        "held-out: in at (60, 0)": 20,
+        "held-out: in at (90, 0)": 34,
+        "held-out: in at (99, 20)": 36,
+        "held-out: in at (99, 50)": 42,
+        "held-out: in at (100, 79)": 38,
+        "held-out: in at (70, 79)": 46,
+        "held-out: in at (40, 79)": 50,
+        "held-out: in at (10, 79)": 50,
+        "held-out: in at (0, 60)": 60,
+        "held-out: in at (0, 30)": 52
+      },
+      "total_seen": 502,
+      "total_runs": 720
+    },
+    "held_out_lead15": {
+      "loop_seconds": 48,
+      "runs_per_scenario": 60,
+      "seen": {
+        "held-out: in at (0, 0)": 14,
+        "held-out: in at (30, 0)": 13,
+        "held-out: in at (60, 0)": 0,
+        "held-out: in at (90, 0)": 2,
+        "held-out: in at (99, 20)": 3,
+        "held-out: in at (99, 50)": 16,
+        "held-out: in at (100, 79)": 14,
+        "held-out: in at (70, 79)": 13,
+        "held-out: in at (40, 79)": 16,
+        "held-out: in at (10, 79)": 14,
+        "held-out: in at (0, 60)": 31,
+        "held-out: in at (0, 30)": 24
+      },
+      "total_seen": 160,
+      "total_runs": 720
+    }
   }
 }

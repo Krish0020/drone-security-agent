@@ -29,13 +29,31 @@ def test_patrol_repeats_without_a_double_position():
     assert sim.patrol([[0, 0, 0], [8, 0, 0]]) == [(0, 0), (4, 0), (8, 0), (4, 0)]
 
 
+def test_held_out_paths_end_at_the_goods():
+    from experiments.make_holdout import GOODS
+    for scenario in sim.load("scenarios_holdout.json"):
+        end = scenario["path"][-1][:2]
+        assert min(abs(end[0] - g[0]) + abs(end[1] - g[1]) for g in GOODS) <= 1
+
+
 def test_seen_needs_two_frames():
     thief = [(0, 0)] * 3
     assert sim.seen([(0, 0), (50, 0), (50, 0)], thief, 0, OPEN) is False
     assert sim.seen([(0, 0), (50, 0)], thief, 0, OPEN) is True
 
 
-@pytest.mark.parametrize("scenario", sim.load("scenarios.json"), ids=lambda s: s["name"])
+def test_lead_time_ignores_a_sighting_that_comes_too_late():
+    thief = [(0, 0)] * 21            # 20 seconds of walking, then the goods
+    always = [(0, 0)]                # the drone sits right on top of him
+    assert sim.seen(always, thief, 0, OPEN, lead=15) is True
+    late = [(50, 0)] * 6 + [(0, 0)] * 15   # only in view for the last 15 seconds
+    assert sim.seen(late, thief, 0, OPEN, lead=0) is True
+    assert sim.seen(late, thief, 0, OPEN, lead=15) is False
+
+
+@pytest.mark.parametrize("scenario",
+                         sim.load("scenarios.json") + sim.load("scenarios_holdout.json"),
+                         ids=lambda s: s["name"])
 def test_thief_never_walks_through_a_wall(scenario):
     boxes = [o["box"] for o in sim.load("site.json")["obstacles"]]
     points = [p[:2] for p in scenario["path"]]
