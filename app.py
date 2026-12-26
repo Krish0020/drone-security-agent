@@ -11,7 +11,7 @@ import pandas as pd
 import streamlit as st
 
 from drone_agent import config
-from drone_agent.__main__ import DATABASE, DEMO_DATABASE
+from drone_agent import paths
 from drone_agent.index import Index
 from drone_agent.rules import recommend
 
@@ -28,13 +28,13 @@ def database_path() -> Path | None:
     Each demo visitor gets a private copy, so one visitor's Confirm or Dismiss
     does not change what the next visitor sees.
     """
-    if DATABASE.exists():
-        return DATABASE
-    if not DEMO_DATABASE.exists():
+    if paths.DATABASE.exists():
+        return paths.DATABASE
+    if not paths.DEMO_DATABASE.exists():
         return None
     if "demo_copy" not in st.session_state:
         copy = Path(tempfile.mkdtemp()) / "index.db"
-        shutil.copyfile(DEMO_DATABASE, copy)
+        shutil.copyfile(paths.DEMO_DATABASE, copy)
         st.session_state.demo_copy = copy
     return st.session_state.demo_copy
 
@@ -217,7 +217,7 @@ def main() -> None:
         st.error("No saved results yet. Run this first: python -m drone_agent run")
         st.stop()
 
-    if path != DATABASE:
+    if path != paths.DATABASE:
         st.info("Demo with saved results. Your Confirm and Dismiss choices last only for this visit.")
 
     index = Index(path)

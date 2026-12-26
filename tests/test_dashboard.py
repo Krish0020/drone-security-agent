@@ -5,6 +5,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 import drone_agent.__main__ as cli
+from drone_agent import paths
 from drone_agent.index import Index
 
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
@@ -14,8 +15,11 @@ REAL_DEMO = cli.DEMO_DATABASE
 @pytest.fixture
 def database(tmp_path, monkeypatch):
     path = tmp_path / "output" / "index.db"
-    monkeypatch.setattr(cli, "DATABASE", path)
-    monkeypatch.setattr(cli, "DEMO_DATABASE", tmp_path / "results" / "index.db")
+    demo = tmp_path / "results" / "index.db"
+    # The command line and the dashboard each read their own module, so patch both.
+    for module in (cli, paths):
+        monkeypatch.setattr(module, "DATABASE", path)
+        monkeypatch.setattr(module, "DEMO_DATABASE", demo)
     return path
 
 

@@ -6,19 +6,14 @@ python -m drone_agent search --object truck --zone loading_bay --from 10:00 --to
 """
 import argparse
 import shutil
-from pathlib import Path
 
 from .config import ZONES
 from .index import Index
 from .inputs import load_telemetry, load_text_frames
+from .paths import DATA, DATABASE, DEMO_DATABASE, ROOT
 from .pipeline import process
 from .rules import recommend
 from .vision import KeywordVision
-
-ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "data"
-DATABASE = ROOT / "output" / "index.db"            # your own runs, not in Git
-DEMO_DATABASE = ROOT / "results" / "index.db"      # saved results for the deployed app
 
 
 def run() -> None:
