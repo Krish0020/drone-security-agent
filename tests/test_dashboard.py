@@ -8,12 +8,14 @@ import drone_agent.__main__ as cli
 from drone_agent.index import Index
 
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
+REAL_DEMO = cli.DEMO_DATABASE
 
 
 @pytest.fixture
 def database(tmp_path, monkeypatch):
     path = tmp_path / "output" / "index.db"
     monkeypatch.setattr(cli, "DATABASE", path)
+    monkeypatch.setattr(cli, "DEMO_DATABASE", tmp_path / "results" / "index.db")
     return path
 
 
@@ -66,3 +68,29 @@ def test_missing_database_gives_a_clear_message(database):
     app = AppTest.from_file(APP, default_timeout=20).run()
     assert not app.exception
     assert "python -m drone_agent run" in app.error[0].value
+
+
+def test_deployed_app_gives_each_visitor_a_private_copy(database, monkeypatch):
+    cli.run()
+    monkeypatch.setattr(cli, "ROOT", database.parent.parent)
+    cli.save_demo()
+    database.unlink()  # the server has only the saved demo results
+
+    first = AppTest.from_file(APP, default_timeout=20).run()
+    assert "Demo with saved results" in first.info[0].value
+    first.button(key="confirm_1").click().run()
+    assert not first.exception
+    assert metrics(first)["Open alerts"] == "5"
+
+    second = AppTest.from_file(APP, default_timeout=20).run()
+    assert metrics(second)["Open alerts"] == "6"
+
+
+def test_committed_demo_results_match_the_current_code(database):
+    """Fails if the code or data changed but save-demo was forgotten."""
+    cli.run()
+    fresh, saved = Index(database), Index(REAL_DEMO)
+    assert [tuple(r) for r in saved.alerts()] == [tuple(r) for r in fresh.alerts()]
+    assert [tuple(r) for r in saved.frames()] == [tuple(r) for r in fresh.frames()]
+    fresh.close()
+    saved.close()

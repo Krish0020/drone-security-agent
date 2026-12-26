@@ -2,14 +2,17 @@
 
 Start it with: python -m streamlit run app.py
 """
+import shutil
+import tempfile
 from collections import Counter
+from pathlib import Path
 
 import altair as alt
 import pandas as pd
 import streamlit as st
 
 from drone_agent import config
-from drone_agent.__main__ import DATABASE
+from drone_agent.__main__ import DATABASE, DEMO_DATABASE
 from drone_agent.index import Index
 
 # Each level has a colour, a shape and a word, so colour is never the only clue.
@@ -17,6 +20,23 @@ LEVELS = ["HIGH", "MEDIUM", "No alert"]
 COLOURS = alt.Scale(domain=LEVELS, range=["#dc3c3d", "#fbb315", "#8a8a8a"])
 SHAPES = alt.Scale(domain=LEVELS, range=["triangle-up", "diamond", "circle"])
 ICONS = {"HIGH": "🔴", "MEDIUM": "🟡"}
+
+
+def database_path() -> Path | None:
+    """Use your own run if there is one, otherwise the saved demo results.
+
+    Each demo visitor gets a private copy, so one visitor's Confirm or Dismiss
+    does not change what the next visitor sees.
+    """
+    if DATABASE.exists():
+        return DATABASE
+    if not DEMO_DATABASE.exists():
+        return None
+    if "demo_copy" not in st.session_state:
+        copy = Path(tempfile.mkdtemp()) / "index.db"
+        shutil.copyfile(DEMO_DATABASE, copy)
+        st.session_state.demo_copy = copy
+    return st.session_state.demo_copy
 
 
 def zone_name(zone: str | None) -> str:
@@ -143,7 +163,7 @@ def replay(frames: list[dict]) -> None:
 def save_review(alert_id: int, status: str) -> None:
     """Streamlit runs each click in a new thread, and SQLite does not share a
     connection between threads, so the click opens its own."""
-    index = Index(DATABASE)
+    index = Index(database_path())
     index.review_alert(alert_id, status)
     index.close()
 
@@ -190,11 +210,15 @@ def search_form(index: Index, frames: list[dict]) -> None:
 def main() -> None:
     st.set_page_config(page_title="Drone Security Analyst", page_icon="🛰️", layout="wide")
     st.title("Drone Security Analyst")
-    if not DATABASE.exists():
+    path = database_path()
+    if path is None:
         st.error("No saved results yet. Run this first: python -m drone_agent run")
         st.stop()
 
-    index = Index(DATABASE)
+    if path != DATABASE:
+        st.info("Demo with saved results. Your Confirm and Dismiss choices last only for this visit.")
+
+    index = Index(path)
     frames, alerts = load_data(index)
     if not frames:
         st.error("The index is empty. Run this first: python -m drone_agent run")

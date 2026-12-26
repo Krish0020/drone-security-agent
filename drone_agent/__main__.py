@@ -1,9 +1,11 @@
 """Command line.
 
 python -m drone_agent run
+python -m drone_agent save-demo
 python -m drone_agent search --object truck --zone loading_bay --from 10:00 --to 12:00
 """
 import argparse
+import shutil
 from pathlib import Path
 
 from .config import ZONES
@@ -14,7 +16,8 @@ from .vision import KeywordVision
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
-DATABASE = ROOT / "output" / "index.db"
+DATABASE = ROOT / "output" / "index.db"            # your own runs, not in Git
+DEMO_DATABASE = ROOT / "results" / "index.db"      # saved results for the deployed app
 
 
 def run() -> None:
@@ -39,6 +42,15 @@ def run() -> None:
     index.close()
 
 
+def save_demo() -> None:
+    """Copy the latest results to the file that the deployed app shows."""
+    if not DATABASE.exists():
+        raise SystemExit("No index yet. Run first: python -m drone_agent run")
+    DEMO_DATABASE.parent.mkdir(exist_ok=True)
+    shutil.copyfile(DATABASE, DEMO_DATABASE)
+    print(f"Saved {DEMO_DATABASE.relative_to(ROOT)}. Commit it to update the deployed app.")
+
+
 def search(args: argparse.Namespace) -> None:
     if not DATABASE.exists():
         raise SystemExit("No index yet. Run first: python -m drone_agent run")
@@ -54,13 +66,19 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="drone_agent")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("run", help="analyse the sample patrol")
+    commands.add_parser("save-demo", help="save the latest results for the deployed app")
     find = commands.add_parser("search", help="search the index")
     find.add_argument("--object", help="for example person, truck or dog")
     find.add_argument("--zone", choices=ZONES)
     find.add_argument("--from", dest="start", help="clock time, HH:MM")
     find.add_argument("--to", dest="end", help="clock time, HH:MM")
     args = parser.parse_args()
-    run() if args.command == "run" else search(args)
+    if args.command == "run":
+        run()
+    elif args.command == "save-demo":
+        save_demo()
+    else:
+        search(args)
 
 
 if __name__ == "__main__":

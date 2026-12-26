@@ -3,7 +3,7 @@
 Reads drone telemetry and patrol frames of a warehouse, raises alerts for a human to confirm,
 and stores every frame in a searchable index.
 
-**Status: Stage 2.** Input is text frames, read by a simple keyword matcher. No AI model is
+**Status: Stage 3.** Input is text frames, read by a simple keyword matcher. No AI model is
 connected yet.
 
 ## Run it (Windows PowerShell, Python 3.13)
@@ -28,3 +28,12 @@ python -m pytest
 | `drone_agent/rules.py` | Decides the alerts |
 | `drone_agent/index.py` | SQLite storage, alert merging and search |
 | `drone_agent/pipeline.py` | Connects the steps |
+
+## Deploy (Streamlit Community Cloud)
+
+The deployed app shows the saved results in `results/index.db`. It needs no API key.
+
+1. Update the saved results: `python -m drone_agent run`, then `python -m drone_agent save-demo`.
+2. Commit and push to GitHub.
+3. On share.streamlit.io choose **Create app**, then this repository, the branch and `app.py`.
+4. In **Advanced settings** choose Python 3.13.

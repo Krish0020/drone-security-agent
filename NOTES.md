@@ -10,6 +10,7 @@ A record of prompts, decisions, failures and changes, for the report.
    *(Paste the full brief here for the report.)*
 2. "Start Stage 1" (accepted the proposed defaults).
 3. "Start Stage 2".
+4. "Start Stage 3".
 
 ## Stage 1: text frames, telemetry, alerts, index, tests
 
@@ -64,3 +65,19 @@ A record of prompts, decisions, failures and changes, for the report.
   and SQLite does not share a connection between threads. Fix: the click opens its own connection.
 - **Found by looking at the page:** the timeline hid two zone names, two map zones touched, and
   HIGH alerts appeared in a yellow box. All three were fixed.
+
+## Stage 3: deployment
+
+### Decisions
+
+| Decision | Why |
+|---|---|
+| Commit a small results file, `results/index.db` | The server has no API key and cannot run the analysis itself |
+| Each demo visitor gets a private copy | One visitor's Dismiss must not hide a thief from the next visitor |
+| A test compares the saved demo with a fresh run | It fails if the code changes but `save-demo` is forgotten |
+
+### Known weaknesses
+
+- Decisions made in the deployed demo are lost when the visit ends.
+- Streamlit Community Cloud puts an app to sleep after 12 hours without visitors.
+  Open it before the evaluator does.
