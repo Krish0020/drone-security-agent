@@ -1,0 +1,18 @@
+{
+  "obstacles": [
+    {"name": "warehouse", "box": [36, 24, 52, 60], "height": 10},
+    {"name": "guard hut", "box": [16, 29, 20, 33], "height": 3},
+    {"name": "parked trailer", "box": [40, 6, 44, 14], "height": 4},
+    {"name": "container row 1 west", "box": [58, 32, 70, 35], "height": 5},
+    {"name": "container row 1 east", "box": [76, 32, 88, 35], "height": 5},
+    {"name": "container row 2 west", "box": [58, 40, 70, 43], "height": 5},
+    {"name": "container row 2 east", "box": [76, 40, 88, 43], "height": 5},
+    {"name": "container row 3 west", "box": [58, 48, 70, 51], "height": 5},
+    {"name": "container row 3 east", "box": [76, 48, 88, 51], "height": 5}
+  ],
+  "dark_areas": [
+    {"name": "back fence", "box": [0, 62, 100, 80]},
+    {"name": "east side of the yard", "box": [84, 25, 100, 62]},
+    {"name": "west wall of the warehouse", "box": [30, 24, 36, 60]}
+  ]
+}

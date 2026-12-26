@@ -1,0 +1,16 @@
+{
+  "fixed": {
+    "loop_seconds": 53,
+    "runs_per_scenario": 60,
+    "seen": {
+      "over the back fence into the yard": 32,
+      "along the dark east side": 16,
+      "down the west wall of the warehouse": 45,
+      "past the guard zone": 39,
+      "from the front, behind the trailer": 40,
+      "hiding between containers": 60
+    },
+    "total_seen": 232,
+    "total_runs": 360
+  }
+}

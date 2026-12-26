@@ -12,6 +12,7 @@ A record of prompts, decisions, failures and changes, for the report.
 3. "Start Stage 2".
 4. "Start Stage 3".
 5. Shared the assignment document and asked what was missing. Approved adding the gaps.
+6. "Experiment A".
 
 ## Stage 1: text frames, telemetry, alerts, index, tests
 
@@ -107,3 +108,26 @@ A record of prompts, decisions, failures and changes, for the report.
 ### Failures and changes
 
 - The first version treated "guard" and "guards" as different objects. They are now stored the same way.
+
+## Experiment A: fixed route vs my blind-spot route
+
+**Question:** in how many runs does the camera get a chance to see the thief before he reaches the goods?
+
+### Method
+
+- 2D simulation in Python, not video. It checks distance, darkness and walls. It does not test the AI.
+- Same drone speed, height and camera for both routes.
+- 6 thief paths, each started at 60 different moments of the patrol: 360 runs per route.
+- "Seen" means in view for at least 2 one-second frames before reaching the goods.
+- **Fairness:** the map, thief paths and settings were committed before the blind-spot route existed.
+  I design my route from the map of the fixed route, without looking at the thief paths.
+
+### Assumptions
+
+- The map, wall heights and dark areas are invented for this warehouse.
+- In the dark the camera is useful at half the distance. This number is a guess, not a measurement.
+- The thief does not watch the drone or change his path.
+
+### Failures and changes
+
+- A test found a thief path that went through a container. The path was corrected before the freeze.
