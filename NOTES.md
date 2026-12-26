@@ -11,6 +11,7 @@ A record of prompts, decisions, failures and changes, for the report.
 2. "Start Stage 1" (accepted the proposed defaults).
 3. "Start Stage 2".
 4. "Start Stage 3".
+5. Shared the assignment document and asked what was missing. Approved adding the gaps.
 
 ## Stage 1: text frames, telemetry, alerts, index, tests
 
@@ -29,7 +30,8 @@ A record of prompts, decisions, failures and changes, for the report.
 
 ### Known weaknesses
 
-- **One guard plus one thief is 2 people, so in the guard zone or main gate there is no alert.**
+- One guard plus one thief is 2 people, so in the guard zone or main gate there was no alert.
+  *(Partly fixed later, see "Assignment gaps".)*
 - The text reader (`KeywordVision`) is a word list, not AI. Its confidence is fixed: 0.9, or 0.4
   if the sentence has a word such as "shadow".
 - "Repeated movement" counts visits by anyone. It does not know if it is the same person.
@@ -81,3 +83,27 @@ A record of prompts, decisions, failures and changes, for the report.
 - Decisions made in the deployed demo are lost when the visit ends.
 - Streamlit Community Cloud puts an app to sleep after 12 hours without visitors.
   Open it before the evaluator does.
+
+## Assignment gaps: loitering, repeat vehicles, recommendations
+
+### Decisions
+
+| Decision | Why |
+|---|---|
+| Loitering: 60 seconds at the main gate during restricted hours | A short stop at the gate is normal; staying there at midnight is not |
+| At night, 1 person is expected at the main gate and 2 in the guard zone | One guard plus one thief at the gate now gives an alert. The numbers are an assumption |
+| A crouching, climbing or hiding person alerts even if the count is normal | A thief near a guard can keep the count normal |
+| Vehicle visits are matched by colour and type, and the log says "not confirmed" | Two blue trucks can look the same |
+| A vehicle returning is written in the log, not raised as an alert | A truck coming back in the daytime is normal work |
+| Recommendations are fixed text for each rule | A safety instruction must be predictable, so it is not written by AI |
+
+### Known weaknesses
+
+- **A thief walking normally beside one guard inside the guard zone still gives no alert.**
+- A real gate guard standing still for a minute also triggers loitering. The system does not
+  trust uniforms, so a human has to check.
+- A vehicle without a clear colour is not counted as a repeat visit.
+
+### Failures and changes
+
+- The first version treated "guard" and "guards" as different objects. They are now stored the same way.

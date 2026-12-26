@@ -32,36 +32,36 @@ def metrics(app):
 
 
 def test_shows_saved_numbers(app):
-    assert metrics(app) == {"Frames": "18", "Open alerts": "6",
+    assert metrics(app) == {"Frames": "24", "Open alerts": "9",
                             "Need a second look": "1", "Frames not checked": "0"}
 
 
 def test_confirm_button_saves_the_human_decision(app, database):
     app.button(key="confirm_1").click().run()
     assert not app.exception
-    assert metrics(app)["Open alerts"] == "5"
+    assert metrics(app)["Open alerts"] == "8"
     index = Index(database)
     assert [a["status"] for a in index.alerts()][:2] == ["confirmed", "open"]
     index.close()
 
 
 def test_moving_the_slider_changes_the_frame(app):
-    app.slider(key="position").set_value(14).run()
-    assert "Frame 14" in [s.value for s in app.subheader]
+    app.slider(key="position").set_value(19).run()
+    assert "Frame 19" in [s.value for s in app.subheader]
     assert "restricted zone" in app.error[0].value
 
 
 def test_play_moves_forward_and_stops_at_the_end(app):
     app.toggle(key="playing").set_value(True).run()
     assert app.session_state.position == 2
-    app.slider(key="position").set_value(18).run()
+    app.slider(key="position").set_value(24).run()
     assert not app.exception
-    assert app.session_state.position == 18
+    assert app.session_state.position == 24
 
 
 def test_search(app):
     app.text_input[0].set_value("truck").run()
-    assert "2 frames found" in [c.value for c in app.caption]
+    assert "3 frames found" in [c.value for c in app.caption]
 
 
 def test_missing_database_gives_a_clear_message(database):
@@ -80,10 +80,10 @@ def test_deployed_app_gives_each_visitor_a_private_copy(database, monkeypatch):
     assert "Demo with saved results" in first.info[0].value
     first.button(key="confirm_1").click().run()
     assert not first.exception
-    assert metrics(first)["Open alerts"] == "5"
+    assert metrics(first)["Open alerts"] == "8"
 
     second = AppTest.from_file(APP, default_timeout=20).run()
-    assert metrics(second)["Open alerts"] == "6"
+    assert metrics(second)["Open alerts"] == "9"
 
 
 def test_committed_demo_results_match_the_current_code(database):

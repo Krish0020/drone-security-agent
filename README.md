@@ -26,6 +26,7 @@ python -m pytest
 | `drone_agent/inputs.py` | Loads telemetry and frames, matches them by time |
 | `drone_agent/vision.py` | Turns a frame into a list of objects |
 | `drone_agent/rules.py` | Decides the alerts |
+| `drone_agent/logbook.py` | Writes the readable log, with earlier visits |
 | `drone_agent/index.py` | SQLite storage, alert merging and search |
 | `drone_agent/pipeline.py` | Connects the steps |
 

@@ -65,6 +65,40 @@ def test_two_guards_are_fine_but_three_people_are_not():
     assert rules_hit(NIGHT, "guard_zone", seen(count=3)) == ["TOO_MANY_PEOPLE"]
 
 
+def test_one_guard_plus_one_person_at_the_gate_alerts_at_night_only():
+    assert rules_hit(NIGHT, "main_gate", seen(count=1)) == []
+    assert rules_hit(NIGHT, "main_gate", seen(count=2)) == ["TOO_MANY_PEOPLE"]
+    assert rules_hit(DAY, "main_gate", seen(count=2)) == []
+
+
+def test_loitering_at_the_gate_at_midnight():
+    midnight = datetime(2026, 12, 27, 0, 1)
+    stayed = [midnight - timedelta(seconds=s) for s in (60, 40, 20)]
+    came_back = [midnight - timedelta(seconds=s) for s in (60, 20)]  # 40 s gap = new visit
+    assert rules_hit(midnight, "main_gate", seen(), stayed) == ["LOITERING"]
+    assert rules_hit(midnight, "main_gate", seen(), stayed[1:]) == []
+    assert rules_hit(midnight, "main_gate", seen(), came_back) == []
+    noon = [t - timedelta(hours=12) for t in stayed]
+    assert rules_hit(midnight - timedelta(hours=12), "main_gate", seen(), noon) == []
+
+
+def test_hiding_person_alerts_even_when_the_count_is_normal():
+    def crouching():
+        return FrameAnalysis(objects=[DetectedObject(
+            kind="person", label="person", activity="crouching", confidence=0.9)])
+    assert rules_hit(DAY, "guard_zone", crouching()) == ["SUSPICIOUS_ACTIVITY"]
+    assert rules_hit(DAY, "restricted_yard", crouching()) == ["RESTRICTED_ZONE"]
+
+
+def test_every_alert_has_a_recommendation():
+    import inspect
+    import re
+    from drone_agent import rules
+    used = set(re.findall(r'add\("([A-Z_]+)"', inspect.getsource(rules.check_frame)))
+    assert used == set(rules.RECOMMENDATIONS)
+    assert rules.recommend("FIRE", True).startswith("First check the frame again")
+
+
 def test_unclear_person_is_never_dropped():
     [alert] = check_frame(1, NIGHT, "restricted_yard", seen(confidence=0.1), [])
     assert alert.level == "HIGH" and alert.second_look
@@ -156,10 +190,29 @@ def test_search_by_object_zone_and_time(index):
     def ids(**query):
         return [row["frame_id"] for row in index.search(**query)]
 
-    assert ids(obj="truck") == [1, 2]
-    assert ids(obj="person", zone="back_fence") == [12, 13]
-    assert ids(start="23:00", end="00:02") == [10, 11, 12, 13]
+    assert ids(obj="truck") == ids(obj="trucks") == [1, 2, 8]
+    assert ids(obj="people", zone="guard_zone") == [9, 21]
+    assert ids(obj="person", zone="back_fence") == [17, 18]
+    assert ids(start="23:00", end="00:02") == [11, 12, 13, 14, 15, 16, 17, 18]
     assert ids(obj="elephant") == []
+
+
+def test_log_sentences_use_earlier_frames(index):
+    process(load_text_frames(DATA / "frames.jsonl"), load_telemetry(DATA / "telemetry.csv"),
+            KeywordVision(), index)
+    logs = {row["frame_id"]: row["log"] for row in index.frames()}
+    assert logs[1] == "Blue truck (parked), guard (standing) spotted at main gate, 11:00."
+    assert "visit" not in logs[2]  # one minute later is still the same visit
+    assert logs[8].startswith("Blue truck (parked) spotted at main gate, 17:00. ")
+    assert "visit 2 today" in logs[8]
+    assert logs[9] == "2 guards (standing) spotted at guard zone, 22:30."
+    assert logs[17] == "Possible person (crouching) spotted at back fence, 00:01."
+    assert logs[24] == "Nothing found at main gate, 02:30."
+
+
+def test_a_vehicle_on_the_next_day_starts_from_one(index):
+    run_patrol(index, [(0, "A red van parked"), (7200, "A red van parked")], zone="main_gate")
+    assert "visit" not in index.frames()[1]["log"]  # 23:00, then 01:00 the next day
 
 
 def test_only_a_human_review_changes_status(index):
@@ -180,8 +233,11 @@ def test_sample_patrol_gives_the_alerts_we_planned(index):
     assert found == [
         ("TOO_MANY_PEOPLE", 4, 4, False),
         ("REPEATED_MOVEMENT", 7, 7, False),
-        ("RESTRICTED_HOURS", 11, 13, False),   # thief climbs the fence
-        ("RESTRICTED_ZONE", 14, 15, False),    # thief in the yard
-        ("TOO_MANY_PEOPLE", 16, 16, True),     # thief behind two guards
-        ("FIRE", 17, 17, False),
+        ("LOITERING", 15, 15, False),
+        ("RESTRICTED_HOURS", 16, 18, False),   # thief climbs the fence
+        ("RESTRICTED_ZONE", 19, 20, False),    # thief in the yard
+        ("TOO_MANY_PEOPLE", 21, 21, True),     # thief behind two guards
+        ("SUSPICIOUS_ACTIVITY", 22, 22, False),  # thief hiding near one guard
+        ("TOO_MANY_PEOPLE", 22, 22, False),
+        ("FIRE", 23, 23, False),
     ]

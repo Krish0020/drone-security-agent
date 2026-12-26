@@ -5,14 +5,20 @@
 {"frame_id": 5, "time": "2026-12-26T16:00:00", "text": "A man walking past the boxes."}
 {"frame_id": 6, "time": "2026-12-26T16:01:30", "text": "A man looking at the boxes."}
 {"frame_id": 7, "time": "2026-12-26T16:03:00", "text": "A man walking past the boxes again."}
-{"frame_id": 8, "time": "2026-12-26T22:30:00", "text": "Two guards standing near the hut."}
-{"frame_id": 9, "time": "2026-12-26T22:31:00", "text": "No people visible. Quiet fence."}
-{"frame_id": 10, "time": "2026-12-26T23:10:00", "text": "A brown dog walking between containers."}
-{"frame_id": 11, "time": "2026-12-27T00:01:00", "text": "A dark shape near the fence, possibly moving."}
-{"frame_id": 12, "time": "2026-12-27T00:01:10", "text": "A person crouching in shadow by the fence."}
-{"frame_id": 13, "time": "2026-12-27T00:01:20", "text": "A person climbing over the fence."}
-{"frame_id": 14, "time": "2026-12-27T00:03:00", "text": "A person crouching in shadow between containers."}
-{"frame_id": 15, "time": "2026-12-27T00:03:10", "text": "A person carrying a box between containers."}
-{"frame_id": 16, "time": "2026-12-27T01:00:00", "text": "Two guards standing near the hut. A person walking behind them in shadow."}
-{"frame_id": 17, "time": "2026-12-27T02:00:00", "text": "Smoke rising from the dock."}
-{"frame_id": 18, "time": "2026-12-27T02:30:00", "text": "No people visible."}
+{"frame_id": 8, "time": "2026-12-26T17:00:00", "text": "A blue truck parked at the gate."}
+{"frame_id": 9, "time": "2026-12-26T22:30:00", "text": "Two guards standing near the hut."}
+{"frame_id": 10, "time": "2026-12-26T22:31:00", "text": "No people visible. Quiet fence."}
+{"frame_id": 11, "time": "2026-12-26T23:10:00", "text": "A brown dog walking between containers."}
+{"frame_id": 12, "time": "2026-12-26T23:30:00", "text": "A person standing near the gate."}
+{"frame_id": 13, "time": "2026-12-26T23:30:20", "text": "A person standing near the gate."}
+{"frame_id": 14, "time": "2026-12-26T23:30:40", "text": "A person looking through the gate."}
+{"frame_id": 15, "time": "2026-12-26T23:31:00", "text": "A person standing near the gate."}
+{"frame_id": 16, "time": "2026-12-27T00:01:00", "text": "A dark shape near the fence, possibly moving."}
+{"frame_id": 17, "time": "2026-12-27T00:01:10", "text": "A person crouching in shadow by the fence."}
+{"frame_id": 18, "time": "2026-12-27T00:01:20", "text": "A person climbing over the fence."}
+{"frame_id": 19, "time": "2026-12-27T00:03:00", "text": "A person crouching in shadow between containers."}
+{"frame_id": 20, "time": "2026-12-27T00:03:10", "text": "A person carrying a box between containers."}
+{"frame_id": 21, "time": "2026-12-27T01:00:00", "text": "Two guards standing near the hut. A person walking behind them in shadow."}
+{"frame_id": 22, "time": "2026-12-27T01:30:00", "text": "A guard standing at the gate. A person crouching behind a car."}
+{"frame_id": 23, "time": "2026-12-27T02:00:00", "text": "Smoke rising from the dock."}
+{"frame_id": 24, "time": "2026-12-27T02:30:00", "text": "No people visible."}

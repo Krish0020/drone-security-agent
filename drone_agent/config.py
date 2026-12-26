@@ -12,13 +12,23 @@ NIGHT_CONTROLLED_ZONES = {"loading_bay", "back_fence"}
 RESTRICTED_START = time(22, 0)
 RESTRICTED_END = time(6, 0)
 
+# How many people are normal in one view.
 MAX_EXPECTED_PEOPLE = 2
+NIGHT_EXPECTED_PEOPLE = {"main_gate": 1}  # one guard at the gate during restricted hours
+
+# Staying at the gate during restricted hours.
+LOITER_ZONES = {"main_gate"}
+LOITER_SECONDS = 60
+
+# Behaviour that looks like hiding or breaking in.
+SUSPICIOUS_ACTIVITIES = {"crouching", "climbing", "hiding"}
 
 # Repeated movement near valuable goods.
 GOODS_ZONES = {"loading_bay", "restricted_yard"}
 REPEAT_VISITS = 3
 REPEAT_WINDOW_SECONDS = 300
 NEW_VISIT_GAP_SECONDS = 30  # unseen for longer than this = a new visit
+VEHICLE_VISIT_GAP_SECONDS = 600  # vehicles stay longer, so they get a longer gap
 
 # Below this, ask a human to take a second look.
 LOW_CONFIDENCE = 0.6

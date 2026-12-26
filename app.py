@@ -4,7 +4,6 @@ Start it with: python -m streamlit run app.py
 """
 import shutil
 import tempfile
-from collections import Counter
 from pathlib import Path
 
 import altair as alt
@@ -14,6 +13,7 @@ import streamlit as st
 from drone_agent import config
 from drone_agent.__main__ import DATABASE, DEMO_DATABASE
 from drone_agent.index import Index
+from drone_agent.rules import recommend
 
 # Each level has a colour, a shape and a word, so colour is never the only clue.
 LEVELS = ["HIGH", "MEDIUM", "No alert"]
@@ -62,13 +62,8 @@ def load_data(index: Index) -> tuple[list[dict], list[dict]]:
     return frames, alerts
 
 
-def objects_text(frame: dict) -> str:
-    if frame["error"]:
-        return f"NOT CHECKED: {frame['error']}"
-    names = [" ".join(filter(None, [o["colour"], o["label"], o["activity"]]))
-             for o in frame["objects"]]
-    counted = [f"{n} × {name}" if n > 1 else name for name, n in Counter(names).items()]
-    return ", ".join(counted) or "nothing found"
+def log_text(frame: dict) -> str:
+    return f"NOT CHECKED: {frame['error']}" if frame["error"] else frame["log"]
 
 
 def site_map(frame: dict) -> alt.LayerChart:
@@ -105,7 +100,7 @@ def site_map(frame: dict) -> alt.LayerChart:
 def timeline(frames: list[dict]) -> alt.Chart:
     data = pd.DataFrame([
         {"Frame": f["frame_id"], "Order": number, "Time": f["time"].replace("T", " "),
-         "Zone": zone_name(f["zone"]), "Status": f["level"], "Seen": objects_text(f)}
+         "Zone": zone_name(f["zone"]), "Status": f["level"], "Log": log_text(f)}
         for number, f in enumerate(frames, start=1)
     ])
     return alt.Chart(data).mark_point(filled=True, size=130, opacity=1).encode(
@@ -115,16 +110,19 @@ def timeline(frames: list[dict]) -> alt.Chart:
                 axis=alt.Axis(labelOverlap=False, labelLimit=200)),
         color=alt.Color("Status:N", scale=COLOURS, legend=alt.Legend(orient="top", title=None)),
         shape=alt.Shape("Status:N", scale=SHAPES),
-        tooltip=["Frame", "Time", "Zone", "Status", "Seen"],
+        tooltip=["Frame", "Time", "Zone", "Status", "Log"],
     ).properties(height=300)
 
 
 def frame_table(frames: list[dict]) -> None:
     st.dataframe(
         [{"Frame": f["frame_id"], "Time": f["time"].replace("T", " "),
-          "Zone": zone_name(f["zone"]), "Status": f["level"], "Seen": objects_text(f)}
+          "Zone": zone_name(f["zone"]), "Status": f["level"], "Log": log_text(f)}
          for f in frames],
         hide_index=True,
+        column_config={"Frame": st.column_config.NumberColumn(width="small"),
+                       "Status": st.column_config.TextColumn(width="small"),
+                       "Log": st.column_config.TextColumn(width="large")},
     )
 
 
@@ -143,6 +141,9 @@ def replay(frames: list[dict]) -> None:
         st.caption(f"{frame['time'].replace('T', ' ')} · {zone_name(frame['zone'])}")
         with st.container(border=True):
             st.text(frame["text"])
+        if frame["log"]:
+            st.markdown("**Agent log**")
+            st.text(frame["log"])
         if frame["error"]:
             st.error(f"This frame was not checked: {frame['error']}")
         for alert in frame["alerts"]:
@@ -184,6 +185,7 @@ def alert_list(alerts: list[dict]) -> None:
                     f"{alert['status']}")
                 if alert["second_look"]:
                     st.caption("👁️ Low confidence: take a second look before you confirm.")
+                st.markdown(f"**Recommended:** {recommend(alert['rule'], alert['second_look'])}")
             if alert["status"] == "open":
                 confirm.button("Confirm", key=f"confirm_{alert['id']}",
                                on_click=save_review, args=(alert["id"], "confirmed"))

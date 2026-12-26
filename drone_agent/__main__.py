@@ -12,6 +12,7 @@ from .config import ZONES
 from .index import Index
 from .inputs import load_telemetry, load_text_frames
 from .pipeline import process
+from .rules import recommend
 from .vision import KeywordVision
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -37,6 +38,7 @@ def run() -> None:
         note = "  [TAKE A SECOND LOOK]" if a["second_look"] else ""
         print(f"{a['level']:<6} {a['first_time'][11:]}  {a['zone']:<15} "
               f"frame {frame_range:<6} {a['reason']}{note}")
+        print(f"       -> {recommend(a['rule'], a['second_look'])}")
     for f in index.failed_frames():
         print(f"NOT CHECKED  frame {f['frame_id']}: {f['error']}")
     index.close()
@@ -58,7 +60,7 @@ def search(args: argparse.Namespace) -> None:
     rows = index.search(args.object, args.zone, args.start, args.end)
     print(f"{len(rows)} frames found")
     for f in rows:
-        print(f"frame {f['frame_id']:<3} {f['time'][11:]}  {f['zone'] or 'unknown':<15} {f['text']}")
+        print(f"frame {f['frame_id']:<3} {f['time'][11:]}  {f['log'] or 'NOT CHECKED: ' + f['error']}")
     index.close()
 
 

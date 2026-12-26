@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS frames (
     time TEXT NOT NULL,
     zone TEXT, x REAL, y REAL, altitude REAL, battery REAL,
     text TEXT,
+    log TEXT,               -- readable sentence with context
     error TEXT              -- why a frame could not be checked, if it failed
 );
 CREATE TABLE IF NOT EXISTS objects (
@@ -42,18 +43,21 @@ class Index:
         self.db.close()
 
     def clear(self) -> None:
+        """Drop and recreate the tables, so an old file also gets new columns."""
         with self.db:
             for table in ("alerts", "objects", "frames"):
-                self.db.execute(f"DELETE FROM {table}")
+                self.db.execute(f"DROP TABLE {table}")
+        self.db.executescript(SCHEMA)
 
     def add_frame(self, frame: TextFrame, telemetry: Telemetry | None,
-                  analysis: FrameAnalysis | None, error: str | None) -> None:
+                  analysis: FrameAnalysis | None, log: str | None,
+                  error: str | None) -> None:
         t = telemetry
         with self.db:  # saves everything, or nothing if something fails
             self.db.execute(
-                "INSERT INTO frames VALUES (?,?,?,?,?,?,?,?,?)",
+                "INSERT INTO frames VALUES (?,?,?,?,?,?,?,?,?,?)",
                 (frame.frame_id, frame.time.isoformat(), t and t.zone, t and t.x, t and t.y,
-                 t and t.altitude, t and t.battery, frame.text, error),
+                 t and t.altitude, t and t.battery, frame.text, log, error),
             )
             for o in analysis.objects if analysis else []:
                 self.db.execute(
@@ -69,6 +73,16 @@ class Index:
             "SELECT DISTINCT f.time FROM frames f JOIN objects o USING (frame_id)"
             " WHERE o.kind = 'person' AND f.zone = ? AND f.time >= ? AND f.time < ?",
             (zone, start.isoformat(), before.isoformat()),
+        )
+        return [datetime.fromisoformat(row["time"]) for row in rows]
+
+    def vehicle_times(self, colour: str, label: str, before: datetime) -> list[datetime]:
+        """When a vehicle of this colour and type was seen earlier on the same day, anywhere."""
+        rows = self.db.execute(
+            "SELECT DISTINCT f.time FROM frames f JOIN objects o USING (frame_id)"
+            " WHERE o.kind = 'vehicle' AND o.colour = ? AND o.label = ?"
+            " AND f.time >= ? AND f.time < ?",
+            (colour, label, before.date().isoformat(), before.isoformat()),
         )
         return [datetime.fromisoformat(row["time"]) for row in rows]
 
@@ -133,8 +147,10 @@ class Index:
         where, values = [], []
         if obj:
             where.append("EXISTS (SELECT 1 FROM objects o WHERE o.frame_id = f.frame_id"
-                         " AND (o.kind = ? OR o.label = ?))")
-            values += [obj.lower(), obj.lower()]
+                         " AND (o.kind IN (?, ?) OR o.label IN (?, ?)))")
+            word = obj.lower()
+            single = "person" if word == "people" else word.removesuffix("s")
+            values += [word, single] * 2
         if zone:
             where.append("f.zone = ?")
             values.append(zone)

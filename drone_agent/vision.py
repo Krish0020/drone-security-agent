@@ -16,10 +16,12 @@ KINDS = {
     "fire": "fire", "smoke": "fire", "flames": "fire",
     "shape": "unknown", "figure": "unknown",
 }
+# Store one spelling, so "guards" and "guard" count as the same thing.
+SINGULAR = {"people": "person", "guards": "guard", "flames": "fire"}
 NUMBERS = {"two": 2, "three": 3, "four": 4, "five": 5}
 COLOURS = {"black", "white", "red", "blue", "green", "yellow", "brown", "grey", "orange"}
 ACTIVITIES = {"walking", "standing", "running", "crouching", "climbing", "carrying",
-              "parked", "unloading", "looking", "moving"}
+              "parked", "unloading", "looking", "moving", "hiding"}
 UNSURE_WORDS = {"maybe", "possibly", "unclear", "shadow", "blurry"}
 
 SURE, UNSURE = 0.9, 0.4
@@ -41,7 +43,7 @@ class KeywordVision:
                 count = next((NUMBERS[w] for w in before if w in NUMBERS), 1)
                 item = DetectedObject(
                     kind=KINDS[word],
-                    label=word,
+                    label=SINGULAR.get(word, word),
                     colour=next((w for w in before if w in COLOURS), None),
                     activity=next((w for w in after if w in ACTIVITIES), None),
                     confidence=confidence,
