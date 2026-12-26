@@ -1,0 +1,28 @@
+# Drone Security Analyst Agent
+
+Reads drone telemetry and patrol frames of a warehouse, raises alerts for a human to confirm,
+and stores every frame in a searchable index.
+
+**Status: Stage 1.** Input is text frames, read by a simple keyword matcher. No AI model is
+connected yet.
+
+## Run it (Windows PowerShell, Python 3.13)
+
+```powershell
+python -m pip install -r requirements.txt
+python -m drone_agent run
+python -m drone_agent search --object person --from 22:00 --to 02:00
+python -m pytest
+```
+
+## Files
+
+| File | Job |
+|---|---|
+| `drone_agent/config.py` | Zones, hours and limits |
+| `drone_agent/models.py` | Data shapes and validation |
+| `drone_agent/inputs.py` | Loads telemetry and frames, matches them by time |
+| `drone_agent/vision.py` | Turns a frame into a list of objects |
+| `drone_agent/rules.py` | Decides the alerts |
+| `drone_agent/index.py` | SQLite storage, alert merging and search |
+| `drone_agent/pipeline.py` | Connects the steps |
