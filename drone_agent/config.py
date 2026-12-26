@@ -29,3 +29,13 @@ MERGE_SECONDS = 60
 
 # A frame uses the nearest telemetry row, but only if it is this close in time.
 TELEMETRY_TOLERANCE_SECONDS = 2
+
+# Example site map in metres: (left, bottom, right, top). Used only for drawing.
+SITE_SIZE = (100, 80)
+ZONE_BOXES = {
+    "main_gate": (0, 0, 24, 12),
+    "loading_bay": (36, 4, 60, 20),
+    "guard_zone": (8, 24, 32, 38),
+    "restricted_yard": (56, 30, 90, 52),
+    "back_fence": (4, 65, 96, 75),
+}

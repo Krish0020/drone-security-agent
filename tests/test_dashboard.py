@@ -1,0 +1,68 @@
+"""Runs the real dashboard without a browser, on a temporary database."""
+from pathlib import Path
+
+import pytest
+from streamlit.testing.v1 import AppTest
+
+import drone_agent.__main__ as cli
+from drone_agent.index import Index
+
+APP = str(Path(__file__).resolve().parent.parent / "app.py")
+
+
+@pytest.fixture
+def database(tmp_path, monkeypatch):
+    path = tmp_path / "output" / "index.db"
+    monkeypatch.setattr(cli, "DATABASE", path)
+    return path
+
+
+@pytest.fixture
+def app(database):
+    cli.run()
+    app = AppTest.from_file(APP, default_timeout=20).run()
+    assert not app.exception
+    return app
+
+
+def metrics(app):
+    return {m.label: m.value for m in app.metric}
+
+
+def test_shows_saved_numbers(app):
+    assert metrics(app) == {"Frames": "18", "Open alerts": "6",
+                            "Need a second look": "1", "Frames not checked": "0"}
+
+
+def test_confirm_button_saves_the_human_decision(app, database):
+    app.button(key="confirm_1").click().run()
+    assert not app.exception
+    assert metrics(app)["Open alerts"] == "5"
+    index = Index(database)
+    assert [a["status"] for a in index.alerts()][:2] == ["confirmed", "open"]
+    index.close()
+
+
+def test_moving_the_slider_changes_the_frame(app):
+    app.slider(key="position").set_value(14).run()
+    assert "Frame 14" in [s.value for s in app.subheader]
+    assert "restricted zone" in app.error[0].value
+
+
+def test_play_moves_forward_and_stops_at_the_end(app):
+    app.toggle(key="playing").set_value(True).run()
+    assert app.session_state.position == 2
+    app.slider(key="position").set_value(18).run()
+    assert not app.exception
+    assert app.session_state.position == 18
+
+
+def test_search(app):
+    app.text_input[0].set_value("truck").run()
+    assert "2 frames found" in [c.value for c in app.caption]
+
+
+def test_missing_database_gives_a_clear_message(database):
+    app = AppTest.from_file(APP, default_timeout=20).run()
+    assert not app.exception
+    assert "python -m drone_agent run" in app.error[0].value

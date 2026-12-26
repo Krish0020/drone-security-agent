@@ -9,6 +9,7 @@ A record of prompts, decisions, failures and changes, for the report.
    experiments and the way of working. Asked for a spec, diagram and questions first.
    *(Paste the full brief here for the report.)*
 2. "Start Stage 1" (accepted the proposed defaults).
+3. "Start Stage 2".
 
 ## Stage 1: text frames, telemetry, alerts, index, tests
 
@@ -38,3 +39,28 @@ A record of prompts, decisions, failures and changes, for the report.
 ### Failures and changes
 
 - No test failures in this stage.
+
+## Stage 2: dashboard
+
+### Decisions
+
+| Decision | Why |
+|---|---|
+| The dashboard only reads the saved index | It works without an API key, which the deployed app needs |
+| HIGH, MEDIUM and "No alert" differ by colour, shape and word | Colour alone fails for colour-blind users |
+| The timeline shows frame order, not real time | The sample has long gaps, so real time would squash the night frames together |
+| Only the replay part refreshes while playing | The alerts and search stay still while a person uses them |
+
+### Known weaknesses
+
+- The replay shows saved results. The alert text already includes what later frames showed.
+- Running the pipeline again clears the confirm and dismiss decisions.
+- The map is an example layout, and its marker is the drone, not the person.
+- Video (stage 4) and chat (stage 5) are not in the dashboard yet.
+
+### Failures and changes
+
+- **Bug found by a test:** the Confirm button crashed. Streamlit runs each click in a new thread,
+  and SQLite does not share a connection between threads. Fix: the click opens its own connection.
+- **Found by looking at the page:** the timeline hid two zone names, two map zones touched, and
+  HIGH alerts appeared in a yellow box. All three were fixed.

@@ -3,7 +3,7 @@
 Reads drone telemetry and patrol frames of a warehouse, raises alerts for a human to confirm,
 and stores every frame in a searchable index.
 
-**Status: Stage 1.** Input is text frames, read by a simple keyword matcher. No AI model is
+**Status: Stage 2.** Input is text frames, read by a simple keyword matcher. No AI model is
 connected yet.
 
 ## Run it (Windows PowerShell, Python 3.13)
@@ -11,6 +11,7 @@ connected yet.
 ```powershell
 python -m pip install -r requirements.txt
 python -m drone_agent run
+python -m streamlit run app.py
 python -m drone_agent search --object person --from 22:00 --to 02:00
 python -m pytest
 ```
@@ -19,6 +20,7 @@ python -m pytest
 
 | File | Job |
 |---|---|
+| `app.py` | Dashboard; reads saved results only |
 | `drone_agent/config.py` | Zones, hours and limits |
 | `drone_agent/models.py` | Data shapes and validation |
 | `drone_agent/inputs.py` | Loads telemetry and frames, matches them by time |

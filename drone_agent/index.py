@@ -107,6 +107,12 @@ class Index:
     def alerts(self) -> list[sqlite3.Row]:
         return self.db.execute("SELECT * FROM alerts ORDER BY first_time, id").fetchall()
 
+    def frames(self) -> list[sqlite3.Row]:
+        return self.db.execute("SELECT * FROM frames ORDER BY time").fetchall()
+
+    def objects(self) -> list[sqlite3.Row]:
+        return self.db.execute("SELECT * FROM objects ORDER BY id").fetchall()
+
     def failed_frames(self) -> list[sqlite3.Row]:
         return self.db.execute(
             "SELECT * FROM frames WHERE error IS NOT NULL ORDER BY time").fetchall()
