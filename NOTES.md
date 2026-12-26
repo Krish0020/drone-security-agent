@@ -131,3 +131,44 @@ A record of prompts, decisions, failures and changes, for the report.
 ### Failures and changes
 
 - A test found a thief path that went through a container. The path was corrected before the freeze.
+
+### Round 1 result (real numbers, not edited)
+
+| Route | Thief seen | One loop |
+|---|---|---|
+| Fixed | 232 of 360 runs (64%) | 53 s |
+| My blind-spot route | 200 of 360 runs (56%) | 75 s |
+
+**My route did worse.** Per scenario:
+
+| Thief path | Fixed | Mine | Change |
+|---|---|---|---|
+| Along the dark east side | 16 | 36 | **+20** |
+| Hiding between containers | 60 | 60 | 0 |
+| Past the guard zone | 39 | 36 | -3 |
+| Down the west wall | 45 | 36 | -9 |
+| Over the back fence | 32 | 20 | -12 |
+| From the front, behind the trailer | 40 | 12 | **-28** |
+
+**Why.** I aimed at the blind spots I could see on the map, and the east side improved a lot.
+But two things cost more than that gain:
+
+1. **Longer loop.** 75 s against 53 s, so the drone comes back to each spot less often. A thief
+   needs about 30 s to cross the site, so a slower loop gives him more room everywhere.
+2. **New blind spots.** Covering the east side left the back fence and the main gate uncovered.
+   The map of my route shows both as striped.
+
+So coverage and revisit speed pull against each other. Adding a point helps one area and
+weakens every other area a little. That trade-off is the real finding of this experiment.
+
+### Fairness problem, found after the route was designed
+
+My point descriptions used the names of two thief paths ("along the dark east side",
+"hiding between containers"). Those names were visible in the terminal command that created
+`scenarios.json`, so I had partly seen the answers before designing the route. The map alone
+does not name the paths.
+
+This matters because a route designed against known paths can score well on those paths and
+badly on new ones. The numbers above are still the real output, and the scenarios were frozen
+in Git before the route existed, but the round is not a clean blind test.
+

@@ -12,5 +12,19 @@
     },
     "total_seen": 232,
     "total_runs": 360
+  },
+  "blind_spot": {
+    "loop_seconds": 75,
+    "runs_per_scenario": 60,
+    "seen": {
+      "over the back fence into the yard": 20,
+      "along the dark east side": 36,
+      "down the west wall of the warehouse": 36,
+      "past the guard zone": 36,
+      "from the front, behind the trailer": 12,
+      "hiding between containers": 60
+    },
+    "total_seen": 200,
+    "total_runs": 360
   }
 }
