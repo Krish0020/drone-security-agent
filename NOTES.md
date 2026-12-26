@@ -289,3 +289,46 @@ not change at all. That is the point of having kept them apart.
   they prove the plumbing, the validation and the retries, **not** that the model is accurate.
   Measuring accuracy needs a labelled set of frames, which is Experiment B.
 
+## Stage 5: questions and a one-sentence summary
+
+    python -m drone_agent ask "what objects were in the video?"
+    python -m drone_agent summary
+
+Plus an **Ask** tab in the dashboard.
+
+### The rule, and how it is enforced
+
+The agent may only use what it read out of SQLite. Two things enforce that, and the
+second is the one that matters:
+
+1. The prompt says: answer only from these lines, cite frames, otherwise say you don't know.
+2. **After the answer comes back, every frame number in it is checked against the frames
+   that were actually sent.** If the model cites a frame it was never shown, the answer is
+   thrown away and becomes "I don't know".
+
+A prompt is a request. The check is what makes it true. The test
+`test_an_answer_that_cites_a_frame_it_was_never_shown_is_thrown_away` is the one I would
+point at in an interview: a confident, fluent, completely invented answer is dropped.
+
+### Other decisions
+
+- **A question with no matching frames never reaches the model.** If nothing in the index
+  can answer it, the answer is "I don't know" and no call is made. Deterministic, and free.
+- **Retrieval before the call.** If the question names a zone or an object, only those
+  frames are sent. With 24 frames this barely matters; it is what keeps the cost flat when
+  the patrol is four hours long.
+- **The summary is saved into the index**, in a small `notes` table. The deployed app shows
+  it without needing a key, which is the same trick as the saved results.
+- **The dashboard reads the key from host secrets first, then .env.** With no key the Ask
+  tab says so plainly instead of erroring. The deployed demo is honest about what it cannot do.
+
+### Weaknesses
+
+- The grounding check catches invented *frame numbers*. It does not catch a wrong claim
+  about a frame that was really sent. That needs a labelled set to measure, which is
+  Experiment B.
+- "I don't know" is also what you get when retrieval misses. A question worded oddly can
+  be refused even though the record does answer it. I prefer that failure to a made-up answer.
+- 20 tests cover this with a fake client, so they prove the grounding and the plumbing,
+  not the model's judgement.
+

@@ -30,6 +30,10 @@ CREATE TABLE IF NOT EXISTS alerts (
     second_look INTEGER NOT NULL, reason TEXT NOT NULL,
     status TEXT NOT NULL DEFAULT 'open'   -- open, confirmed or dismissed
 );
+CREATE TABLE IF NOT EXISTS notes (
+    key TEXT PRIMARY KEY,   -- for example "summary"
+    value TEXT NOT NULL     -- saved so the deployed app needs no API key
+);
 """
 
 
@@ -45,7 +49,7 @@ class Index:
     def clear(self) -> None:
         """Drop and recreate the tables, so an old file also gets new columns."""
         with self.db:
-            for table in ("alerts", "objects", "frames"):
+            for table in ("alerts", "objects", "frames", "notes"):
                 self.db.execute(f"DROP TABLE {table}")
         self.db.executescript(SCHEMA)
 
@@ -65,6 +69,14 @@ class Index:
                     " VALUES (?,?,?,?,?,?)",
                     (frame.frame_id, o.kind, o.label, o.colour, o.activity, o.confidence),
                 )
+
+    def set_note(self, key: str, value: str) -> None:
+        with self.db:
+            self.db.execute("INSERT OR REPLACE INTO notes VALUES (?,?)", (key, value))
+
+    def note(self, key: str) -> str | None:
+        row = self.db.execute("SELECT value FROM notes WHERE key=?", (key,)).fetchone()
+        return row["value"] if row else None
 
     def person_times(self, zone: str, before: datetime) -> list[datetime]:
         """When people were seen in this zone during the repeat window."""

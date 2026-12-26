@@ -98,3 +98,28 @@ def test_committed_demo_results_match_the_current_code(database):
     assert [tuple(r) for r in saved.frames()] == [tuple(r) for r in fresh.frames()]
     fresh.close()
     saved.close()
+
+
+def test_without_a_key_the_ask_tab_says_so_instead_of_breaking(app, monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    page = AppTest.from_file(APP, default_timeout=20).run()
+    assert not page.exception
+    said = " ".join(str(c.value) for c in page.info)
+    assert "no API key" in said
+    assert not any("Ask about this patrol" in str(i.label) for i in page.text_input)
+
+
+def test_with_a_key_the_question_box_appears(app, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "not-a-real-key-just-for-this-test")
+    page = AppTest.from_file(APP, default_timeout=20).run()
+    assert not page.exception
+    assert any("Ask about this patrol" in str(i.label) for i in page.text_input)
+
+
+def test_a_saved_summary_is_shown(app, database):
+    index = Index(database)
+    index.set_note("summary", "A quiet patrol with one person in the restricted yard.")
+    index.close()
+    page = AppTest.from_file(APP, default_timeout=20).run()
+    assert not page.exception
+    assert any("quiet patrol" in str(s.value) for s in page.success)

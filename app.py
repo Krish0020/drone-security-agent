@@ -2,6 +2,7 @@
 
 Start it with: python -m streamlit run app.py
 """
+import os
 import shutil
 import tempfile
 from pathlib import Path
@@ -12,6 +13,7 @@ import streamlit as st
 
 from drone_agent import config
 from drone_agent import paths
+from drone_agent.answers import answer, frame_line
 from drone_agent.index import Index
 from drone_agent.rules import recommend
 
@@ -209,6 +211,47 @@ def search_form(index: Index, frames: list[dict]) -> None:
         frame_table([f for f in frames if f["frame_id"] in found])
 
 
+def gemini_key() -> str | None:
+    """Host secrets first, then .env. The key is never in the code."""
+    try:
+        if "GEMINI_API_KEY" in st.secrets:
+            return st.secrets["GEMINI_API_KEY"]
+    except Exception:            # no secrets file at all, which is fine
+        pass
+    return os.environ.get("GEMINI_API_KEY") or None
+
+
+def chat_tab(index: Index) -> None:
+    st.caption("Answers come only from the frames in the index. If the record does not "
+               "say, the agent says it does not know. Every answer names its frames.")
+
+    if not gemini_key():
+        st.info("This demo has no API key, so live questions are turned off here. "
+                "Run it with your own key to ask anything: `python -m drone_agent ask \"...\"`")
+        return
+
+    for example in ["What objects were in the video?",
+                    "Was anyone in the restricted yard?",
+                    "What is the guard's name?"]:
+        st.caption(f"Try: {example}")
+
+    question = st.text_input("Ask about this patrol", key="question")
+    if not question:
+        return
+    os.environ.setdefault("GEMINI_API_KEY", gemini_key())
+    with st.spinner("Reading the index..."):
+        try:
+            text, used = answer(question, index)
+        except Exception as error:
+            st.error(f"Could not answer right now: {error}")
+            return
+    st.markdown(f"**{text}**")
+    if used:
+        st.caption("From frame " + ", ".join(str(f) for f in used))
+        for frame in [f for f in index.frames() if f["frame_id"] in used]:
+            st.caption(f"· {frame_line(frame)}")
+
+
 def main() -> None:
     st.set_page_config(page_title="Drone Security Analyst", page_icon="🛰️", layout="wide")
     st.title("Drone Security Analyst")
@@ -225,6 +268,11 @@ def main() -> None:
     if not frames:
         st.error("The index is empty. Run this first: python -m drone_agent run")
         st.stop()
+
+    summary = index.note("summary")
+    if summary:
+        st.success(f"**Patrol summary:** {summary}")
+        st.caption("Written by Gemini from the frame index, saved with the results.")
 
     open_alerts = [a for a in alerts if a["status"] == "open"]
     numbers = st.columns(4)
@@ -243,11 +291,13 @@ def main() -> None:
     st.subheader("Timeline")
     st.altair_chart(timeline(frames))
 
-    alerts_tab, search_tab = st.tabs(["Alerts", "Search"])
+    alerts_tab, search_tab, ask_tab = st.tabs(["Alerts", "Search", "Ask"])
     with alerts_tab:
         alert_list(alerts)
     with search_tab:
         search_form(index, frames)
+    with ask_tab:
+        chat_tab(index)
     index.close()
 
 

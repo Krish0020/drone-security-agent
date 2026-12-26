@@ -39,6 +39,32 @@ def list_models() -> None:
         print(getattr(model, "name", model))
 
 
+def open_index() -> Index:
+    if not DATABASE.exists():
+        raise SystemExit("No index yet. Run first: python -m drone_agent run")
+    return Index(DATABASE)
+
+
+def ask_question(question: str) -> None:
+    from .answers import answer
+    index = open_index()
+    text, frames = answer(question, index)
+    print(f"\n{text}")
+    if frames:
+        print(f"\nFrom frame{'s' if len(frames) > 1 else ''}: "
+              + ", ".join(str(f) for f in frames))
+    index.close()
+
+
+def make_summary() -> None:
+    from .answers import summarise
+    index = open_index()
+    sentence = summarise(index)
+    index.set_note("summary", sentence)
+    print(sentence)
+    index.close()
+
+
 def run(vision_name: str = "keyword") -> None:
     telemetry = load_telemetry(DATA / "telemetry.csv")
     frames = load_text_frames(DATA / "frames.jsonl")
@@ -46,6 +72,9 @@ def run(vision_name: str = "keyword") -> None:
     index = Index(DATABASE)
     index.clear()  # each run starts fresh
     process(frames, telemetry, build_vision(vision_name), index)
+    if vision_name == "gemini":
+        from .answers import summarise
+        index.set_note("summary", summarise(index))   # saved, so the app needs no key
 
     alerts = index.alerts()
     print(f"{len(frames)} frames indexed, {len(alerts)} alerts\n")
@@ -89,6 +118,9 @@ def main() -> None:
     start.add_argument("--vision", choices=["keyword", "gemini"], default="keyword",
                        help="keyword needs no API key; gemini reads GEMINI_API_KEY from .env")
     commands.add_parser("models", help="list the Gemini models your key can use")
+    question = commands.add_parser("ask", help="ask a question about the patrol")
+    question.add_argument("question", help='for example "what objects were in the video?"')
+    commands.add_parser("summary", help="one sentence about the whole patrol")
     commands.add_parser("save-demo", help="save the latest results for the deployed app")
     find = commands.add_parser("search", help="search the index")
     find.add_argument("--object", help="for example person, truck or dog")
@@ -100,6 +132,10 @@ def main() -> None:
         run(args.vision)
     elif args.command == "models":
         list_models()
+    elif args.command == "ask":
+        ask_question(args.question)
+    elif args.command == "summary":
+        make_summary()
     elif args.command == "save-demo":
         save_demo()
     else:

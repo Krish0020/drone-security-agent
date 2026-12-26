@@ -86,6 +86,25 @@ def retry_after(error) -> bool:
     return getattr(error, "code", None) in RETRY_CODES
 
 
+def with_retries(call, sleep=time.sleep):
+    """Run call(). Retry a rate limit or a server problem, with the wait doubling."""
+    wait = FIRST_WAIT
+    for attempt in range(1, TRIES + 1):
+        try:
+            return call()
+        except Exception as error:
+            if attempt == TRIES or not retry_after(error):
+                raise
+            sleep(wait)
+            wait *= 2
+
+
+def ask_text(client, model: str, prompt: str, sleep=time.sleep) -> str:
+    """One plain-text question to the model."""
+    return with_retries(
+        lambda: client.interactions.create(model=model, input=prompt).output_text, sleep)
+
+
 class GeminiVision:
     def __init__(self, client=None, model: str | None = None, sleep=time.sleep):
         self.client = client or build_client()
@@ -110,16 +129,7 @@ class GeminiVision:
         Raises on failure. process() catches it and stores the frame with the
         reason, so one bad frame never stops the patrol.
         """
-        wait = FIRST_WAIT
-        for attempt in range(1, TRIES + 1):
-            try:
-                answer = self.ask(frame)
-                break
-            except Exception as error:
-                if attempt == TRIES or not retry_after(error):
-                    raise
-                self.sleep(wait)
-                wait *= 2
+        answer = with_retries(lambda: self.ask(frame), self.sleep)
         # Gemini can return text that is not the shape we asked for. Pydantic is
         # what decides, not the model.
         return FrameAnalysis.model_validate_json(answer)
