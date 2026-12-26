@@ -251,3 +251,41 @@ thing I would try next.
 cannot cover a 100 x 80 m site. That is a finding too, and it is an argument for more drones,
 fixed cameras on the fence, or both.
 
+## Stage 4: the vision step done by Gemini
+
+`KeywordVision` was never AI. It matched words in a list. `GeminiVision` replaces it
+behind the same `analyse()` method, so the pipeline, the rules and the dashboard did
+not change at all. That is the point of having kept them apart.
+
+    python -m drone_agent models              # what my key can actually use
+    python -m drone_agent run --vision gemini
+
+### Decisions
+
+- **The key lives in `.env` only.** `.env` is in `.gitignore`. Nothing reads a key from
+  code, and `api_key()` raises a message telling you what to do when it is missing.
+- **Pydantic decides, not the model.** I send a JSON schema with the request, but I still
+  validate the answer with `FrameAnalysis.model_validate_json`. A model can return
+  well-formed JSON that is still the wrong shape, or plain prose. Both are refused.
+- **The schema is written out flat**, not generated from the pydantic model. A generated
+  one contains `$ref`, which is not accepted everywhere, and a flat one is readable.
+- **Retries only where retrying helps.** 429 and 5xx are retried four times with the wait
+  doubling: 2, 4, 8 seconds. A 400 or 404 is raised at once, because asking the same bad
+  question again only burns the free quota.
+- **One bad frame never stops the patrol.** `process()` already caught errors per frame and
+  stored the reason. Gemini failures land there, so the dashboard shows them as
+  "frames not checked" rather than silently losing them.
+- **`google-genai` is in `requirements-gemini.txt`, not `requirements.txt`.** The deployed
+  dashboard reads saved results and never calls Gemini, so the deploy stays small and a
+  problem installing the SDK cannot take the live app down.
+
+### Weaknesses
+
+- The model name is a guess until `python -m drone_agent models` confirms it. The docs
+  pages I read did not list a stable id I could rely on, so it is a setting, not a constant.
+- The frames are still text, not images. Gemini is reading a written description of what
+  the drone saw. Sending real frames is the same method with an image part added.
+- 14 tests cover this with a fake client, so they cost nothing and need no key. That means
+  they prove the plumbing, the validation and the retries, **not** that the model is accurate.
+  Measuring accuracy needs a labelled set of frames, which is Experiment B.
+

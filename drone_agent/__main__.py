@@ -7,6 +7,12 @@ python -m drone_agent search --object truck --zone loading_bay --from 10:00 --to
 import argparse
 import shutil
 
+from dotenv import load_dotenv
+
+from .paths import ROOT as _ROOT
+
+load_dotenv(_ROOT / ".env")   # reads GEMINI_API_KEY; the file is never committed
+
 from .config import ZONES
 from .index import Index
 from .inputs import load_telemetry, load_text_frames
@@ -16,13 +22,30 @@ from .rules import recommend
 from .vision import KeywordVision
 
 
-def run() -> None:
+def build_vision(name: str):
+    """keyword: the word list, no API key. gemini: the real model."""
+    if name == "keyword":
+        return KeywordVision()
+    from .gemini_vision import GeminiVision      # only needs the SDK when asked for
+    vision = GeminiVision()
+    print(f"Using Gemini, model {vision.model}")
+    return vision
+
+
+def list_models() -> None:
+    """Print the models this key may use, so nobody has to guess a name."""
+    from .gemini_vision import build_client
+    for model in build_client().models.list():
+        print(getattr(model, "name", model))
+
+
+def run(vision_name: str = "keyword") -> None:
     telemetry = load_telemetry(DATA / "telemetry.csv")
     frames = load_text_frames(DATA / "frames.jsonl")
     DATABASE.parent.mkdir(exist_ok=True)
     index = Index(DATABASE)
     index.clear()  # each run starts fresh
-    process(frames, telemetry, KeywordVision(), index)
+    process(frames, telemetry, build_vision(vision_name), index)
 
     alerts = index.alerts()
     print(f"{len(frames)} frames indexed, {len(alerts)} alerts\n")
@@ -62,7 +85,10 @@ def search(args: argparse.Namespace) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(prog="drone_agent")
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("run", help="analyse the sample patrol")
+    start = commands.add_parser("run", help="analyse the sample patrol")
+    start.add_argument("--vision", choices=["keyword", "gemini"], default="keyword",
+                       help="keyword needs no API key; gemini reads GEMINI_API_KEY from .env")
+    commands.add_parser("models", help="list the Gemini models your key can use")
     commands.add_parser("save-demo", help="save the latest results for the deployed app")
     find = commands.add_parser("search", help="search the index")
     find.add_argument("--object", help="for example person, truck or dog")
@@ -71,7 +97,9 @@ def main() -> None:
     find.add_argument("--to", dest="end", help="clock time, HH:MM")
     args = parser.parse_args()
     if args.command == "run":
-        run()
+        run(args.vision)
+    elif args.command == "models":
+        list_models()
     elif args.command == "save-demo":
         save_demo()
     else:

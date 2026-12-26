@@ -21,6 +21,7 @@ python -m pytest
 | File | Job |
 |---|---|
 | `app.py` | Dashboard; reads saved results only |
+| `drone_agent/gemini_vision.py` | The vision step done by Gemini |
 | `experiments/` | Experiment A: patrol route comparison |
 | `drone_agent/config.py` | Zones, hours and limits |
 | `drone_agent/models.py` | Data shapes and validation |
