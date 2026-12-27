@@ -275,9 +275,14 @@ not change at all. That is the point of having kept them apart.
 - **One bad frame never stops the patrol.** `process()` already caught errors per frame and
   stored the reason. Gemini failures land there, so the dashboard shows them as
   "frames not checked" rather than silently losing them.
-- **`google-genai` is in `requirements-gemini.txt`, not `requirements.txt`.** The deployed
-  dashboard reads saved results and never calls Gemini, so the deploy stays small and a
-  problem installing the SDK cannot take the live app down.
+- **`google-genai` was kept out of `requirements.txt` at first**, on the idea that the
+  deployed dashboard only reads saved results and never calls Gemini. That stopped being
+  true once the Ask tab shipped in Stage 5 (it calls Gemini live, with the visitor's own
+  question) -- Streamlit Cloud only installs `requirements.txt`, so the Ask tab failed on
+  the live app with `cannot import name 'genai'` until the package moved into the one file
+  Streamlit actually reads. Caught by testing the deployed Ask tab after adding the key to
+  Streamlit secrets, not by the test suite -- the tests import the package directly, so a
+  missing-from-requirements.txt problem is invisible to them.
 
 ### Weaknesses
 

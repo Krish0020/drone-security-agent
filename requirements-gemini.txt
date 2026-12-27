@@ -1,5 +1,0 @@
-# Only needed to run the patrol with --vision gemini.
-# The deployed dashboard shows saved results and never calls Gemini,
-# so this is kept out of requirements.txt to keep the deploy small and safe.
--r requirements.txt
-google-genai>=3.12,<4
