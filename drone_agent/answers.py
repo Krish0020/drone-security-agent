@@ -10,10 +10,16 @@ SQLite. Two things enforce it, and the second one is the important one:
 
 A prompt is a request. The check is what makes it true.
 """
+import os
 import re
 
 from . import config
 from .gemini_vision import DEFAULT_MODEL, ask_text, build_client
+
+
+def default_model() -> str:
+    """The model GeminiVision would use, so the same .env override applies here."""
+    return os.environ.get("GEMINI_MODEL") or DEFAULT_MODEL
 from .index import Index
 
 MAX_FRAMES = 60          # how many frames fit in one question
@@ -96,7 +102,7 @@ def answer(question: str, index: Index, client=None, model: str | None = None,
 
     client = client or build_client()
     kwargs = {"sleep": sleep} if sleep else {}
-    reply = ask_text(client, model or DEFAULT_MODEL, prompt, **kwargs).strip()
+    reply = ask_text(client, model or default_model(), prompt, **kwargs).strip()
 
     used = cited_frames(reply)
     invented = used - allowed
@@ -114,6 +120,6 @@ def summarise(index: Index, client=None, model: str | None = None, sleep=None) -
     facts = "\n".join(frame_line(row) for row in rows[:MAX_FRAMES])
     client = client or build_client()
     kwargs = {"sleep": sleep} if sleep else {}
-    sentence = ask_text(client, model or DEFAULT_MODEL,
+    sentence = ask_text(client, model or default_model(),
                         SUMMARY_PROMPT.format(facts=facts), **kwargs).strip()
     return " ".join(sentence.split())

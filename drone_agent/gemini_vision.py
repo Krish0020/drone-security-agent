@@ -20,6 +20,7 @@ DEFAULT_MODEL = "gemini-3.8-flash"
 TRIES = 4          # first attempt plus three retries
 FIRST_WAIT = 2.0   # seconds; doubles each retry
 RETRY_CODES = {429, 500, 502, 503, 504}
+REQUEST_TIMEOUT_MS = 60_000   # a stuck connection must not hang the whole patrol
 
 KINDS = ["person", "animal", "vehicle", "fire", "unknown", "other"]
 ACTIVITIES = ["walking", "standing", "running", "crouching", "climbing",
@@ -78,7 +79,11 @@ def api_key() -> str:
 
 def build_client():
     from google import genai  # imported here so the rest of the app needs no SDK
-    return genai.Client(api_key=api_key())
+    from google.genai.types import HttpOptions
+    return genai.Client(
+        api_key=api_key(),
+        http_options=HttpOptions(timeout=REQUEST_TIMEOUT_MS),
+    )
 
 
 def retry_after(error) -> bool:

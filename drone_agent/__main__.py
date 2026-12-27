@@ -35,7 +35,8 @@ def build_vision(name: str):
 def list_models() -> None:
     """Print the models this key may use, so nobody has to guess a name."""
     from .gemini_vision import build_client
-    for model in build_client().models.list():
+    client = build_client()  # kept alive: list() is lazy, and an unreferenced
+    for model in client.models.list():  # client gets garbage-collected and closed mid-loop
         print(getattr(model, "name", model))
 
 
