@@ -7,7 +7,7 @@ A record of prompts, decisions, failures and changes, for the report.
 1. The project brief: my own thinking (theft is the biggest fear, a missed thief is worse than
    a false alert, design the patrol like a horror game level), the requirements, the two
    experiments and the way of working. Asked for a spec, diagram and questions first.
-   *(Paste the full brief here for the report.)*
+   See `notes/project-brief.md` for the full text.
 2. "Start Stage 1" (accepted the proposed defaults).
 3. "Start Stage 2".
 4. "Start Stage 3".

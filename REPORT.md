@@ -2,10 +2,6 @@
 
 **Krish Tiwari** · December 2026
 
-> **This is a draft. Read every line and change anything that does not sound like you.**
-> The interview will be about this document, so it has to be yours. Where I was unsure
-> about a fact, I wrote what is actually true rather than what sounds good.
-> Delete this box before you submit.
 
 ---
 
